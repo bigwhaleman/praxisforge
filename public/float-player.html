@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="求是随身听 · 跨站独立悬浮播放器 — 切换任意网站或关闭主站标签页均持续连播，涵盖四频道 88 讲免费导听与六季 72 讲精研专栏（共 160 讲：破局者地图 / 变局里的坐标 / 书房的读法 / 条件的重量 / 日子的实情 / 落地的静气）。" />
+  <title>求是随身听 · 独立跨站悬浮窗 — 求是天枢 PraxisForge</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239B2226'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23FAF6EE' stroke-width='1.5' stroke-opacity='0.78'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-size='15' font-weight='700' fill='%23FAF6EE' font-family='serif'%3E%E6%B1%82%3C/text%3E%3C/svg%3E" />
+
+  <!-- Inline anti-flicker theme initialization (URL ?theme= -> localStorage -> light) -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var urlTheme = params.get('theme');
+        var saved = localStorage.getItem('praxisforge_theme_v1');
+        var theme = (urlTheme === 'dark' || urlTheme === 'light')
+          ? urlTheme
+          : (saved === 'dark' || saved === 'light') ? saved : 'light';
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/radio-player.css" />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+
+  <style>
+    .fp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 21px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 680;
+      background: var(--af-surface-2);
+      color: var(--af-ink-2);
+      border: 1px solid var(--af-border);
+      white-space: nowrap;
+    }
+    .fp-badge.is-accent {
+      background: var(--af-accent-soft);
+      color: var(--af-accent);
+      border-color: var(--af-accent-border);
+    }
+    .fp-badge.is-mono {
+      font-family: var(--af-font-mono);
+      font-size: 10.5px;
+    }
+    .fp-empty {
+      padding: 20px 14px;
+      border-radius: 12px;
+      background: var(--af-surface);
+      border: 1px dashed var(--af-border-strong);
+      color: var(--af-ink-3);
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .fp-autoplay-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--af-accent-soft);
+      border: 1px solid var(--af-accent);
+      color: var(--af-ink);
+      font-size: 12.5px;
+    }
+    .fp-autoplay-prompt[hidden] {
+      display: none !important;
+    }
+    .fp-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 950;
+      max-width: calc(100vw - 24px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--af-ink);
+      color: #FFFDF9;
+      font-size: 12px;
+      font-weight: 640;
+      box-shadow: var(--af-shadow-md);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s var(--ease-out);
+    }
+    html[data-theme="dark"] .fp-toast {
+      background: #2C2620;
+      border: 1px solid var(--af-border-strong);
+    }
+    .fp-toast.is-shown {
+      opacity: 1;
+    }
+    html[data-theme="light"] .fp-icon-sun { display: none; }
+    html[data-theme="light"] .fp-icon-moon { display: inline-flex; }
+    html[data-theme="dark"] .fp-icon-sun { display: inline-flex; }
+    html[data-theme="dark"] .fp-icon-moon { display: none; }
+  </style>
+</head>
+<body>
+  <div class="fp-standalone-shell" id="fp-app">
+    <header class="fp-standalone-topbar" role="banner">
+      <div class="fp-brand">
+        <span class="fp-brand-seal" aria-hidden="true">求</span>
+        <div class="fp-brand-titles">
+          <span class="fp-brand-name">求是随身听<span class="fp-hide-xs"> · 跨站悬浮窗</span></span>
+          <span class="fp-brand-sub">PRAXISFORGE RADIO · 悬浮伴听</span>
+        </div>
+      </div>
+
+      <div class="fp-topbar-actions">
+        <button type="button" class="fp-btn" id="btn-fp-theme" title="切换宣纸浅色 / 松烟深色主题" aria-label="切换明暗主题">
+          <span class="fp-icon-moon" aria-hidden="true">🌙</span>
+          <span class="fp-icon-sun" aria-hidden="true">☀️</span>
+        </button>
+        <a href="./index.html" class="fp-btn fp-btn-primary" id="btn-fp-back-main" title="返回或打开求是天枢主站（音频继续播放不断音）">
+          ↗ 返回<span class="fp-hide-xs">求是天枢</span>主站
+        </a>
+      </div>
+    </header>
+
+    <div class="fp-live-strip" id="fp-live-strip" role="status">
+      <div>
+        <span class="fp-live-dot" aria-hidden="true"></span>
+        <span id="fp-live-text">独立悬浮窗 · 切换任意网站或关闭主站均持续播放</span>
+      </div>
+      <button type="button" class="fp-btn" id="btn-fp-reclaim" hidden>▶ 在此悬浮窗续播</button>
+    </div>
+
+    <div class="fp-autoplay-prompt" id="fp-autoplay-prompt" hidden>
+      <span id="fp-autoplay-msg">已同步主站播放进度，点击右侧即可无缝续播</span>
+      <button type="button" class="fp-btn fp-btn-primary" id="btn-fp-autoplay-go">▶ 立即续播</button>
+    </div>
+
+    <main id="fp-main-body" style="display:flex;flex-direction:column;gap:13px;"></main>
+
+    <footer class="fp-footer-links" role="contentinfo">
+      <span class="fp-footer-note">求是天枢 PraxisForge · 全站 160 讲跨站悬浮伴听</span>
+      <div class="fp-footer-actions">
+        <a href="./index.html" class="fp-btn" id="btn-fp-footer-main" title="返回求是天枢主站">返回求是天枢</a>
+        <a href="https://polisforge.congjianai.com" class="fp-btn fp-sister-link" target="_blank" rel="noopener noreferrer" title="前往姐妹站：经世天枢 PolisForge（30 讲公益免费随身听）">姐妹站 · 经世天枢 ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="fp-toast" class="fp-toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import * as manifestMod from './js/data/radio-manifest.js';
+    import * as albumsMod from './js/data/albums-data.js';
+    import { SITE_CONFIG } from './js/core/site-config.js';
+    import { createRadioTelemetry } from './js/core/radio-telemetry.js';
+
+    const telemetry = createRadioTelemetry({ src: 'popup' });
+
+    const ALBUMS_BY_SLUG = albumsMod.ALBUMS_BY_SLUG || albumsMod.ALBUMS || {};
+    const ALL_ALBUM_EPISODES = albumsMod.ALL_ALBUM_EPISODES || [];
+    const DEFAULT_COLUMN_SLUG =
+      Number(ALBUMS_BY_SLUG['grounded-calm']?.audioReadyCount || 0) >= 12
+        ? 'grounded-calm'
+        : Number(ALBUMS_BY_SLUG['real-life-ledger']?.audioReadyCount || 0) >= 12
+          ? 'real-life-ledger'
+          : Number(ALBUMS_BY_SLUG['weight-of-conditions']?.audioReadyCount || 0) >= 12
+            ? 'weight-of-conditions'
+            : ALBUMS_BY_SLUG['study-readings']
+              ? 'study-readings'
+              : ALBUMS_BY_SLUG['coord-in-change']
+                ? 'coord-in-change'
+                : 'breaker-map';
+
+    const COLUMN_SEASON_TABLE = [
+      { slug: 'breaker-map', channel: 'column-s1', season: 1, code: 'S1', shortLabel: '第一季', displayName: '第一季 · 破局者地图', pillClass: 'is-notes' },
+      { slug: 'coord-in-change', channel: 'column-s2', season: 2, code: 'S2', shortLabel: '第二季', displayName: '第二季 · 变局里的坐标', pillClass: 'is-maoxuan' },
+      { slug: 'study-readings', channel: 'column-s3', season: 3, code: 'S3', shortLabel: '第三季', displayName: '第三季 · 书房的读法', pillClass: 'is-volumes' },
+      { slug: 'weight-of-conditions', channel: 'column-s4', season: 4, code: 'S4', shortLabel: '第四季', displayName: '第四季 · 条件的重量', pillClass: 'is-praxis' },
+      { slug: 'real-life-ledger', channel: 'column-s5', season: 5, code: 'S5', shortLabel: '第五季', displayName: '第五季 · 日子的实情', pillClass: 'is-notes' },
+      { slug: 'grounded-calm', channel: 'column-s6', season: 6, code: 'S6', shortLabel: '第六季', displayName: '第六季 · 落地的静气', pillClass: 'is-praxis' },
+    ];
+    const COLUMN_SEASON_BY_SLUG = Object.fromEntries(COLUMN_SEASON_TABLE.map((s) => [s.slug, s]));
+    const COLUMN_SEASON_BY_CHANNEL = Object.fromEntries(COLUMN_SEASON_TABLE.map((s) => [s.channel, s]));
+
+    function resolveSameOriginAudioUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      if (url.startsWith('/radio-free/')) {
+        return `/api/audio/${url.slice('/radio-free/'.length)}`;
+      }
+      if (url.startsWith('/audio-free/mx-')) {
+        return `/api/audio/${url.slice('/audio-free/'.length)}`;
+      }
+      return url;
+    }
+
+    const STORAGE_KEY = 'praxisforge_radio_v1';
+    const THEME_KEY = 'praxisforge_theme_v1';
+    const SYNC_CHANNEL_NAME = 'praxisforge_radio_sync_v2';
+    const VALID_CHANNELS = ['all', 'deep', 'maoxuan', 'notes', 'volumes', 'praxis', 'column', ...COLUMN_SEASON_TABLE.map((s) => s.channel)];
+    const ORDERED_CHANNELS = ['deep', 'maoxuan', 'notes', 'volumes', 'praxis'];
+    const ORDERED_COLUMN_CHANNELS = [...COLUMN_SEASON_TABLE].reverse().map((s) => s.channel);
+    const SPEED_STEPS = [0.85, 1.0, 1.25, 1.5];
+    const SLEEP_STEPS = ['off', '15m', '30m', 'end_of_track'];
+    const COMPLETE_RATIO = 0.85;
+
+    const FALLBACK_PLAYLISTS = [
+      {
+        id: 'pl-quick-start',
+        title: '新手 6 讲速通《毛选》核心',
+        badge: '入门首推',
+        desc: '从调查研究到实践论、矛盾论与持久战，六讲建立实事求是方法论骨架。',
+        trackIds: ['mx-oppose-bookism', 'mx-practice', 'mx-contradiction', 'mx-classes-analysis', 'mx-protracted-war', 'mx-ten-relationships'],
+      },
+      {
+        id: 'pl-volumes-tour',
+        title: '一至四卷与文集全景串听',
+        badge: '卷册导听',
+        desc: '按历史年代纵览早期论著、《毛选》一至四卷与建国后文集的思想跃迁。',
+        trackIds: ['vol-early', 'vol-1', 'vol-2', 'vol-3', 'vol-4', 'vol-post49'],
+      },
+      {
+        id: 'pl-dialectics-survey',
+        title: '认识论与调查研究方法论专听',
+        badge: '求真利器',
+        desc: '聚焦一线调研、解剖麻雀与辩证认识闭环，破除教条主义与二手本本。',
+        trackIds: ['mx-oppose-bookism', 'mx-xunwu-survey', 'mx-rural-prefaces', 'mx-practice', 'mx-contradiction', 'mx-reform-study', 'mx-leadership-methods', 'mx-investigate-wind-1961', 'mx-correct-ideas', 'ws-sparrow-anatomy'],
+      },
+      {
+        id: 'pl-notes-poems',
+        title: '睡前读史朱批与诗词心境漫游',
+        badge: '夜读伴听',
+        desc: '漫步《资治通鉴》《二十四史》《红楼梦》朱批与经典诗词背后的战略胸襟。',
+        trackIds: ['note-tongjian', 'note-24-histories', 'note-shiji-hanshu', 'note-sunzi', 'note-hongloumeng', 'note-poetry-chuci', 'poem-changsha-jinggang', 'poem-long-march', 'poem-snow', 'poem-nanjing', 'poem-swimming-shaoshan', 'poem-plum-jinggang'],
+      },
+      {
+        id: 'pl-strategy-org',
+        title: '复杂博弈、战略破局与组织建设',
+        badge: '实战进阶',
+        desc: '以弱胜强的局部优势算法、持久战三阶段推演与党委会弹钢琴统筹法。',
+        trackIds: ['mx-single-spark', 'mx-war-strategy', 'mx-guerrilla-strategy', 'mx-protracted-war', 'mx-concentrate-superior', 'mx-gutian', 'mx-work-methods', 'mx-internal-contradictions', 'ws-protracted-stages', 'ws-piano-coordination'],
+      },
+    ];
+
+    const RADIO_TRACKS = manifestMod.RADIO_TRACKS || [];
+    const ALBUM_RADIO_TRACKS = (ALL_ALBUM_EPISODES || []).map((ep) => {
+      const slug = ep.albumSlug || 'breaker-map';
+      const seasonMeta = COLUMN_SEASON_BY_SLUG[slug] || COLUMN_SEASON_TABLE[0];
+      const album = ALBUMS_BY_SLUG[slug] || { title: seasonMeta.displayName, narrator: '云希' };
+      const worksText = (ep.maoWorks || [])
+        .map((w) => (String(w).startsWith('《') ? w : `《${w}》`))
+        .join(' / ');
+      return {
+        id: ep.id,
+        channel: seasonMeta.channel,
+        isAlbum: true,
+        season: ep.season || seasonMeta.season,
+        albumSlug: slug,
+        albumTitle: album.title,
+        ep: ep.ep,
+        free: Boolean(ep.free),
+        isPaid: !ep.free,
+        audioReady: ep.audioReady !== false,
+        teaserReady: ep.teaserReady !== false && Boolean(ep.teaserUrl || !ep.free),
+        title: `第 ${String(ep.ep).padStart(2, '0')} 讲 · ${ep.title}`,
+        subtitle: `《${album.title}》${ep.unit ? ` · ${ep.unit}` : ''}${worksText ? ` · ${worksText}` : ''}`,
+        speaker: album.narrator || '云希（AI 演播室政论播报音色）',
+        durationSec: Number(ep.durationSec || 420),
+        teaserDurationSec: 45,
+        audioUrl: ep.audioUrl || `/api/albums/${slug}/episodes/${ep.id}/audio`,
+        teaserUrl: ep.teaserUrl || (ep.free ? null : `/api/audio/${ep.id}-teaser.mp3`),
+        routeHash: ep.routeHash || `#column/${slug}/${ep.id}`,
+        summary: ep.summary || ep.painPoint || '',
+        thinkQuestion: ep.quiz?.[0]?.question || '',
+      };
+    });
+    const RADIO_BY_ID = {
+      ...(manifestMod.RADIO_BY_ID || Object.fromEntries(RADIO_TRACKS.map((t) => [t.id, t]))),
+      ...Object.fromEntries(ALBUM_RADIO_TRACKS.map((t) => [t.id, t])),
+    };
+
+    const ICONS = {
+      play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
+      pause: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect></svg>`,
+      back15: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none" font-family="ui-monospace,monospace">15</text></svg>`,
+      next: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"></polygon><rect x="17" y="4" width="2.5" height="16" rx="1"></rect></svg>`,
+      prev: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="19 4 9 12 19 20 19 4"></polygon><rect x="4.5" y="4" width="2.5" height="16" rx="1"></rect></svg>`,
+      moon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function formatApproxMinutes(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      if (s <= 0) return '约 2 分钟';
+      return `约 ${Math.max(1, Math.round(s / 60))} 分钟`;
+    }
+
+    function hasTrack(id) {
+      return Boolean(id && Object.prototype.hasOwnProperty.call(RADIO_BY_ID, id));
+    }
+
+    function getTrack(id) {
+      return hasTrack(id) ? RADIO_BY_ID[id] : null;
+    }
+
+    function getChannelTracks(ch = 'all') {
+      if (ch === 'column') return ALBUM_RADIO_TRACKS;
+      const colSeason = COLUMN_SEASON_BY_CHANNEL[ch];
+      if (colSeason) return ALBUM_RADIO_TRACKS.filter((t) => t.albumSlug === colSeason.slug);
+      if (ORDERED_CHANNELS.includes(ch)) return RADIO_TRACKS.filter((t) => t.channel === ch);
+      return RADIO_TRACKS;
+    }
+
+    function getChannelDisplayName(ch) {
+      const colSeason = COLUMN_SEASON_BY_CHANNEL[ch];
+      if (colSeason) {
+        const alb = ALBUMS_BY_SLUG[colSeason.slug];
+        return alb?.title ? `${colSeason.shortLabel} · ${alb.title}` : colSeason.displayName;
+      }
+      if (ch === 'column') return '六季精研专栏';
+      if (ch === 'deep') return '思想溯源长讲';
+      if (ch === 'maoxuan') return '《毛选》精讲';
+      if (ch === 'notes') return '读书批注深解';
+      if (ch === 'volumes') return '卷册与诗词导听';
+      if (ch === 'praxis') return '史脉与方法论';
+      return '求是随身听';
+    }
+
+    function getChannelShortBadge(ch) {
+      const colSeason = COLUMN_SEASON_BY_CHANNEL[ch];
+      if (colSeason) return colSeason.code;
+      if (ch === 'column') return '专栏';
+      if (ch === 'deep') return '深讲';
+      if (ch === 'maoxuan') return '毛选';
+      if (ch === 'notes') return '批注';
+      if (ch === 'volumes') return '卷册';
+      if (ch === 'praxis') return '史脉';
+      return '电台';
+    }
+
+    function getChannelPillClass(ch) {
+      const colSeason = COLUMN_SEASON_BY_CHANNEL[ch];
+      if (colSeason) return colSeason.pillClass;
+      if (ch === 'deep') return 'is-deep';
+      if (ch === 'column' || ch === 'notes') return 'is-notes';
+      if (ch === 'volumes') return 'is-volumes';
+      if (ch === 'praxis') return 'is-praxis';
+      return 'is-maoxuan';
+    }
+
+    function getCuratedPlaylists() {
+      const raw =
+        Array.isArray(manifestMod.CURATED_PLAYLISTS) && manifestMod.CURATED_PLAYLISTS.length
+          ? manifestMod.CURATED_PLAYLISTS
+          : FALLBACK_PLAYLISTS;
+      return raw
+        .map((pl) => ({
+          ...pl,
+          trackIds: (Array.isArray(pl.trackIds) ? pl.trackIds : []).filter((id) => hasTrack(id)),
+        }))
+        .filter((pl) => pl.trackIds.length > 0);
+    }
+
+    function getChannelStats(ch, completedSet) {
+      const list = getChannelTracks(ch);
+      const totalSec = list.reduce((s, t) => s + (Number(t.durationSec) || 0), 0);
+      const listenedCount = list.reduce((c, t) => c + (completedSet.has(t.id) ? 1 : 0), 0);
+      return {
+        count: list.length,
+        totalDurationSec: totalSec,
+        totalApproxMin: Math.max(0, Math.round(totalSec / 60)),
+        listenedCount,
+      };
+    }
+
+    const artworkCache = new Map();
+    function getMediaArtworkUrl(channel) {
+      const key = ORDERED_CHANNELS.includes(channel) ? channel : 'maoxuan';
+      if (artworkCache.has(key)) return artworkCache.get(key);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        const accent =
+          key === 'notes' ? '#A66A22' : key === 'volumes' ? '#1D3557' : key === 'praxis' ? '#2D6A4F' : '#9B2226';
+        const stamp =
+          key === 'notes' ? '批' : key === 'volumes' ? '卷' : key === 'praxis' ? '行' : '求';
+
+        const bg = ctx.createLinearGradient(0, 0, 512, 512);
+        bg.addColorStop(0, '#FAF6EE');
+        bg.addColorStop(1, '#EFE5D3');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(28, 25, 23, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(22, 22, 468, 468);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(32, 32, 448, 448);
+
+        ctx.fillStyle = accent;
+        ctx.fillRect(176, 96, 160, 160);
+        ctx.strokeStyle = '#FAF6EE';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(186, 106, 140, 140);
+
+        ctx.fillStyle = '#FAF6EE';
+        ctx.font = '700 88px "Songti SC", "STSong", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stamp, 256, 180);
+
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = accent;
+        ctx.font = '700 20px ui-monospace, monospace';
+        ctx.fillText('PRAXISFORGE FLOAT RADIO', 256, 322);
+
+        ctx.fillStyle = '#1C1917';
+        ctx.font = '700 38px "Songti SC", "PingFang SC", serif';
+        ctx.fillText('求是天枢 · 跨站随身听', 256, 384);
+
+        ctx.fillStyle = '#524941';
+        ctx.font = '600 24px "PingFang SC", sans-serif';
+        ctx.fillText(`${getChannelDisplayName(key)} · ${getChannelTracks(key).length} 讲`, 256, 434);
+
+        const url = canvas.toDataURL('image/png');
+        artworkCache.set(key, url);
+        return url;
+      } catch {
+        return '';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('fp-toast');
+      if (!el || !msg) return;
+      el.textContent = msg;
+      el.classList.add('is-shown');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('is-shown'), 2800);
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const p = JSON.parse(raw);
+        return p && typeof p === 'object' ? p : {};
+      } catch {
+        return {};
+      }
+    }
+
+    // Parse URL Query Params + Merge Saved State
+    const params = new URLSearchParams(location.search);
+    const saved = loadSaved();
+    const instanceId = `popup_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    const paramTrack = params.get('track');
+    const initialTrackId =
+      paramTrack && hasTrack(paramTrack)
+        ? paramTrack
+        : saved.trackId && hasTrack(saved.trackId)
+          ? saved.trackId
+          : RADIO_TRACKS[0]?.id || '';
+
+    const paramTime = params.has('t') ? Number(params.get('t')) : null;
+    const paramRate = Number(params.get('rate'));
+    const initialRate = SPEED_STEPS.includes(paramRate)
+      ? paramRate
+      : SPEED_STEPS.includes(Number(saved.playbackRate))
+        ? Number(saved.playbackRate)
+        : 1.0;
+
+    const paramCh = params.get('ch');
+    const initialCh =
+      paramCh && VALID_CHANNELS.includes(paramCh)
+        ? paramCh
+        : VALID_CHANNELS.includes(saved.activeChannel)
+          ? saved.activeChannel
+          : 'all';
+
+    const paramPl = params.get('pl') || saved.activePlaylistId || '';
+    const shouldAutoPlay =
+      params.get('playing') === '1' ||
+      params.get('autoplay') === '1' ||
+      params.get('playing') === 'true';
+
+    const positions =
+      saved.positions && typeof saved.positions === 'object' ? { ...saved.positions } : {};
+    const initialTime =
+      paramTime !== null && Number.isFinite(paramTime) && paramTime >= 0
+        ? paramTime
+        : Number(positions[initialTrackId] || saved.currentTime || 0);
+    if (initialTrackId && initialTime > 2) {
+      positions[initialTrackId] = Math.floor(initialTime);
+    }
+
+    const state = {
+      activeTrackId: initialTrackId,
+      isPlaying: false,
+      currentTime: initialTime,
+      duration: Number(getTrack(initialTrackId)?.durationSec || 0),
+      playbackRate: initialRate,
+      autoPlayNext: saved.autoPlayNext !== false,
+      sleepMode: 'off',
+      sleepRemainingSec: 0,
+      activeChannel: initialCh,
+      queueChannel: initialCh,
+      activePlaylistId: null,
+      customQueueIds: null,
+      searchQuery: '',
+      scriptExpanded: false,
+      insightExpanded: false,
+      reclaimedByMain: false,
+      albumUnlocked: false,
+      albumPromoFree: false,
+      adminContext: { isAdmin: false, viewMode: 'visitor', bypassActive: false },
+      albumAudioReadyByEpId: {},
+      albumEntitlements: Object.fromEntries(
+        COLUMN_SEASON_TABLE.map((s) => [s.slug, { unlocked: false, promoFree: false, unlockSource: 'none' }])
+      ),
+      playingTeaser: false,
+      completedIds: new Set(
+        Array.isArray(saved.completedIds) ? saved.completedIds.filter((id) => hasTrack(id)) : []
+      ),
+    };
+
+    function isEpisodeAudioReady(track) {
+      if (!track || !track.isAlbum) return true;
+      if (Object.prototype.hasOwnProperty.call(state.albumAudioReadyByEpId || {}, track.id)) {
+        return Boolean(state.albumAudioReadyByEpId[track.id]);
+      }
+      return track.audioReady !== false;
+    }
+
+    function isAdminBypassActive() {
+      return Boolean(state.adminContext?.bypassActive);
+    }
+
+    function getSlugUnlockSource(slug = 'breaker-map') {
+      const rec = state.albumEntitlements?.[slug];
+      if (rec?.unlockSource) return rec.unlockSource;
+      if (state.adminContext?.bypassActive) return 'admin';
+      if (rec?.promoFree) return 'promo';
+      if (rec?.unlocked) return 'entitlement';
+      return 'none';
+    }
+
+    function isSlugUnlocked(slug = 'breaker-map') {
+      const rec = state.albumEntitlements?.[slug];
+      if (rec) return Boolean(rec.unlocked || rec.promoFree || rec.unlockSource === 'admin');
+      return Boolean(state.albumUnlocked || state.albumPromoFree || state.adminContext?.bypassActive);
+    }
+
+    function isSlugPromoFree(slug = 'breaker-map') {
+      const rec = state.albumEntitlements?.[slug];
+      if (rec) return Boolean(rec.promoFree);
+      return Boolean(state.albumPromoFree);
+    }
+
+    function applyAlbumStatusBySlug(bySlug = {}, extra = {}) {
+      let changed = false;
+      for (const [slug, val] of Object.entries(bySlug || {})) {
+        if (!val || typeof val !== 'object') continue;
+        const prev = state.albumEntitlements[slug] || { unlocked: false, promoFree: false, unlockSource: 'none' };
+        const nextPromo = Object.prototype.hasOwnProperty.call(val, 'promoFree')
+          ? Boolean(val.promoFree)
+          : prev.promoFree;
+        const nextSource = Object.prototype.hasOwnProperty.call(val, 'unlockSource')
+          ? String(val.unlockSource || 'none')
+          : prev.unlockSource || (nextPromo ? 'promo' : val.unlocked ? 'entitlement' : 'none');
+        const nextUnlocked = Boolean(val.unlocked || nextPromo || nextSource === 'admin');
+        if (prev.unlocked !== nextUnlocked || prev.promoFree !== nextPromo || prev.unlockSource !== nextSource) {
+          state.albumEntitlements[slug] = { unlocked: nextUnlocked, promoFree: nextPromo, unlockSource: nextSource };
+          changed = true;
+        }
+      }
+      if (extra?.adminContext && typeof extra.adminContext === 'object') {
+        const nextAdmin = {
+          isAdmin: Boolean(extra.adminContext.isAdmin),
+          viewMode: extra.adminContext.viewMode === 'admin' ? 'admin' : 'visitor',
+          bypassActive: Boolean(extra.adminContext.bypassActive),
+        };
+        const prevAdmin = state.adminContext || {};
+        if (
+          prevAdmin.isAdmin !== nextAdmin.isAdmin ||
+          prevAdmin.viewMode !== nextAdmin.viewMode ||
+          prevAdmin.bypassActive !== nextAdmin.bypassActive
+        ) {
+          state.adminContext = nextAdmin;
+          changed = true;
+        }
+      }
+      const anyUnlocked = Object.values(state.albumEntitlements).some((s) => Boolean(s?.unlocked || s?.promoFree || s?.unlockSource === 'admin'));
+      const anyPromo = Object.values(state.albumEntitlements).some((s) => Boolean(s?.promoFree));
+      if (changed || state.albumUnlocked !== anyUnlocked || state.albumPromoFree !== anyPromo) {
+        state.albumUnlocked = anyUnlocked;
+        state.albumPromoFree = anyPromo;
+        const curTrack = getTrack(state.activeTrackId);
+        if (curTrack && curTrack.isAlbum && !curTrack.free) {
+          const nowUnlocked = isSlugUnlocked(curTrack.albumSlug);
+          if (!nowUnlocked && !state.playingTeaser && typeof audio !== 'undefined' && audio) {
+            if (!audio.paused) {
+              try { audio.pause(); } catch {}
+            }
+            try { audio.removeAttribute('src'); audio.load(); } catch {}
+            state.isPlaying = false;
+            state.playingTeaser = true;
+          } else if (nowUnlocked && state.playingTeaser && typeof audio !== 'undefined' && audio) {
+            if (!audio.paused) {
+              try { audio.pause(); } catch {}
+            }
+            try { audio.removeAttribute('src'); audio.load(); } catch {}
+            state.isPlaying = false;
+            state.playingTeaser = false;
+          }
+        }
+        renderApp();
+      }
+    }
+
+    function resolveTrackSource(track) {
+      if (!track) return { url: '', isTeaser: false, unavailable: true };
+      if (!track.isAlbum) {
+        const raw = track.audioUrl || `/api/audio/${track.id}.mp3`;
+        return { url: resolveSameOriginAudioUrl(raw), isTeaser: false, unavailable: false };
+      }
+      const ready = isEpisodeAudioReady(track);
+      if (track.free || isSlugUnlocked(track.albumSlug)) {
+        if (!ready) return { url: '', isTeaser: false, unavailable: true };
+        return { url: resolveSameOriginAudioUrl(track.audioUrl), isTeaser: false, unavailable: false };
+      }
+      if (track.teaserReady === false && !ready) {
+        return { url: '', isTeaser: true, unavailable: true };
+      }
+      const teaserRaw = track.teaserUrl || `/api/audio/${track.id}-teaser.mp3`;
+      return {
+        url: resolveSameOriginAudioUrl(teaserRaw),
+        isTeaser: true,
+        unavailable: false,
+      };
+    }
+
+    async function refreshAlbumEntitlement() {
+      try {
+        const res = await fetch('/api/albums', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const adminContext = data?.adminContext || { isAdmin: false, viewMode: 'visitor', bypassActive: false };
+          if (Array.isArray(data?.albums) && data.albums.length) {
+            const map = {};
+            const readyPatch = {};
+            for (const a of data.albums) {
+              if (a?.slug) {
+                const unlockSource = String(
+                  a.unlockSource || (adminContext?.bypassActive ? 'admin' : a.promoFree ? 'promo' : a.unlocked ? 'entitlement' : 'none')
+                );
+                map[a.slug] = {
+                  unlocked: Boolean(a.unlocked || a.promoFree || unlockSource === 'admin'),
+                  promoFree: Boolean(a.promoFree),
+                  unlockSource,
+                };
+                const readyIds = Array.isArray(a.readyEpIds)
+                  ? a.readyEpIds
+                  : Array.isArray(a.uploadedEpIds)
+                    ? a.uploadedEpIds
+                    : null;
+                if (readyIds) {
+                  const readySet = new Set(readyIds);
+                  for (const t of ALBUM_RADIO_TRACKS) {
+                    if (t.albumSlug === a.slug) {
+                      readyPatch[t.id] = readySet.has(t.id);
+                    }
+                  }
+                }
+              }
+            }
+            state.albumAudioReadyByEpId = { ...state.albumAudioReadyByEpId, ...readyPatch };
+            applyAlbumStatusBySlug(map, { adminContext });
+            return state.albumUnlocked;
+          }
+        }
+        const fbRes = await fetch('/api/albums/breaker-map', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        });
+        if (fbRes.ok) {
+          const data = await fbRes.json();
+          applyAlbumStatusBySlug({
+            'breaker-map': {
+              unlocked: Boolean(data?.unlocked || data?.promoFree),
+              promoFree: Boolean(data?.promoFree),
+              unlockSource: data?.unlockSource || (data?.promoFree ? 'promo' : data?.unlocked ? 'entitlement' : 'none'),
+            },
+          });
+        }
+      } catch {
+        // ignore offline
+      }
+      return state.albumUnlocked;
+    }
+
+    if (paramPl) {
+      const matchedPl = getCuratedPlaylists().find((p) => p.id === paramPl);
+      if (matchedPl) {
+        state.activePlaylistId = matchedPl.id;
+        state.customQueueIds = [...matchedPl.trackIds];
+      }
+    }
+
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.playsInline = true;
+    audio.playbackRate = state.playbackRate;
+
+    let pendingSeekSec = initialTime > 0 ? initialTime : null;
+    let isSeeking = false;
+    let lastSaveAt = 0;
+    let lastBroadcastAt = 0;
+    let sleepTimer = null;
+    let suppressBroadcast = false;
+
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+
+    function broadcast(payload) {
+      if (!bc || suppressBroadcast) return;
+      try {
+        bc.postMessage({
+          ...payload,
+          senderId: instanceId,
+          role: 'popup',
+          ts: Date.now(),
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    function persistState() {
+      try {
+        if (state.activeTrackId) {
+          const t = Math.floor(state.currentTime || 0);
+          if (t > 2) positions[state.activeTrackId] = t;
+          else delete positions[state.activeTrackId];
+        }
+        const compactPositions = Object.fromEntries(Object.entries(positions).slice(-96));
+        const payload = {
+          trackId: state.activeTrackId,
+          currentTime: Math.floor(state.currentTime || 0),
+          positions: compactPositions,
+          playbackRate: state.playbackRate,
+          autoPlayNext: state.autoPlayNext,
+          activeChannel: state.activeChannel,
+          activePlaylistId: state.activePlaylistId,
+          completedIds: [...state.completedIds],
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        lastSaveAt = Date.now();
+      } catch {
+        // ignore
+      }
+    }
+
+    function updateLiveStrip() {
+      const strip = document.getElementById('fp-live-strip');
+      const text = document.getElementById('fp-live-text');
+      const btn = document.getElementById('btn-fp-reclaim');
+      if (!strip || !text || !btn) return;
+      if (state.reclaimedByMain) {
+        strip.classList.add('is-paused-by-main');
+        text.textContent = '已由求是天枢主站接回播放 · 本悬浮窗已自动静音防重叠';
+        btn.hidden = false;
+      } else {
+        strip.classList.remove('is-paused-by-main');
+        text.textContent = state.isPlaying
+          ? '独立悬浮窗连播中 · 切换任意网站或关闭主站均持续播放'
+          : '独立悬浮窗已就绪 · 切换任意网站均持续伴听';
+        btn.hidden = true;
+      }
+    }
+
+    function effectiveDuration() {
+      const t = getTrack(state.activeTrackId);
+      return Number(state.duration) || Number(t?.durationSec) || 0;
+    }
+
+    function formatRate(r) {
+      const n = Number(r) || 1;
+      return n === 1 ? '1.0x' : `${n}x`;
+    }
+
+    function getSleepTag() {
+      if (state.sleepMode === '15m' || state.sleepMode === '30m') {
+        return formatDuration(state.sleepRemainingSec);
+      }
+      if (state.sleepMode === 'end_of_track') return '本讲';
+      return '';
+    }
+
+    function getQueue() {
+      if (state.activePlaylistId && Array.isArray(state.customQueueIds)) {
+        const plTracks = state.customQueueIds.map((id) => getTrack(id)).filter(Boolean);
+        if (plTracks.length) return plTracks;
+      }
+      return getChannelTracks(state.queueChannel);
+    }
+
+    function getAdjacentTrack(offset) {
+      let q = getQueue();
+      if (!q.length) q = RADIO_TRACKS;
+      if (!q.length) return null;
+      const idx = q.findIndex((t) => t.id === state.activeTrackId);
+      if (idx < 0) return q[0];
+      const nextIdx = idx + offset;
+      if (nextIdx < 0 || nextIdx >= q.length) return null;
+      return q[nextIdx];
+    }
+
+    function updateMediaSessionMetadata() {
+      if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+      const track = getTrack(state.activeTrackId);
+      if (!track) return;
+      try {
+        const cover = getMediaArtworkUrl(track.channel);
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: `${getChannelDisplayName(track.channel)}${track.speaker ? ` · ${track.speaker}` : ''}`,
+          album: '求是天枢 · 跨站悬浮随身听',
+          artwork: cover ? [{ src: cover, sizes: '512x512', type: 'image/png' }] : [],
+        });
+      } catch {}
+    }
+
+    function updateMediaSessionState() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+      } catch {}
+    }
+
+    function updateMediaSessionPosition() {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+      const dur = Number(audio.duration);
+      const pos = Number(audio.currentTime);
+      if (!Number.isFinite(dur) || dur <= 0 || !Number.isFinite(pos) || pos < 0) return;
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: dur,
+          playbackRate: state.playbackRate || 1,
+          position: Math.min(pos, dur),
+        });
+      } catch {}
+    }
+
+    async function playTrack(trackId, { channel = null, restart = false, keepPlaylist = false, resumeSec = null } = {}) {
+      const track = getTrack(trackId) || RADIO_TRACKS[0];
+      if (!track) return;
+
+      if (!keepPlaylist) {
+        if (state.activePlaylistId && !channel && state.customQueueIds?.includes(track.id)) {
+          // keep playlist
+        } else {
+          state.activePlaylistId = null;
+          state.customQueueIds = null;
+        }
+      }
+
+      if (channel && VALID_CHANNELS.includes(channel)) {
+        state.queueChannel = channel;
+        state.activeChannel = channel;
+      } else if (!state.activePlaylistId && state.queueChannel !== 'all' && state.queueChannel !== track.channel) {
+        state.queueChannel = track.channel;
+      }
+
+      const resolved = resolveTrackSource(track);
+      if (resolved.unavailable || !resolved.url) {
+        showToast(`「${track.title}」正在精制制作中 · 敬请期待`);
+        return;
+      }
+      const srcChanged = Boolean(resolved.url) && (!audio.src || !audio.src.endsWith(resolved.url));
+      const isSame = !srcChanged && state.activeTrackId === track.id && Boolean(audio.src);
+      state.activeTrackId = track.id;
+      state.playingTeaser = Boolean(resolved.isTeaser);
+      state.reclaimedByMain = false;
+
+      if (!isSame) {
+        const savedPos = resolved.isTeaser ? 0 : resumeSec !== null ? Number(resumeSec) : restart ? 0 : Number(positions[track.id] || 0);
+        const trackDur = resolved.isTeaser ? Number(track.teaserDurationSec || 45) : Number(track.durationSec) || 0;
+        const targetPos = savedPos > 1 && (trackDur === 0 || savedPos < trackDur - 3) ? savedPos : 0;
+        state.currentTime = targetPos;
+        state.duration = trackDur;
+        pendingSeekSec = targetPos > 0 ? targetPos : null;
+        audio.src = resolved.url;
+        audio.load();
+      } else if (restart) {
+        try {
+          audio.currentTime = 0;
+          state.currentTime = 0;
+        } catch {}
+      }
+
+      audio.playbackRate = state.playbackRate;
+      document.title = `${track.title} · 求是随身听跨站悬浮窗`;
+      updateMediaSessionMetadata();
+      persistState();
+      renderApp();
+
+      try {
+        await audio.play();
+        document.getElementById('fp-autoplay-prompt').hidden = true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        state.isPlaying = false;
+        renderApp();
+        if (err && err.name === 'NotAllowedError') {
+          const promptEl = document.getElementById('fp-autoplay-prompt');
+          const msgEl = document.getElementById('fp-autoplay-msg');
+          if (msgEl) {
+            msgEl.textContent = `已同步《${track.title}》进度 (${formatDuration(state.currentTime)})，点击即可续播`;
+          }
+          if (promptEl) promptEl.hidden = false;
+        }
+      }
+    }
+
+    async function resumeOrPlay() {
+      state.reclaimedByMain = false;
+      if (!audio.src) {
+        await playTrack(state.activeTrackId || RADIO_TRACKS[0]?.id, {
+          keepPlaylist: Boolean(state.activePlaylistId),
+          resumeSec: state.currentTime,
+        });
+        return;
+      }
+      try {
+        audio.playbackRate = state.playbackRate;
+        await audio.play();
+        document.getElementById('fp-autoplay-prompt').hidden = true;
+      } catch {
+        state.isPlaying = false;
+        renderApp();
+      }
+    }
+
+    function pause() {
+      if (!audio.paused) audio.pause();
+      else {
+        state.isPlaying = false;
+        renderApp();
+      }
+    }
+
+    function togglePlayPause() {
+      if (state.isPlaying) pause();
+      else resumeOrPlay();
+    }
+
+    function seekTo(sec) {
+      const dur = effectiveDuration();
+      const clamped = Math.max(0, dur > 0 ? Math.min(dur, Number(sec) || 0) : Math.max(0, Number(sec) || 0));
+      state.currentTime = clamped;
+      if (audio.src && audio.readyState >= 1) {
+        try {
+          audio.currentTime = clamped;
+        } catch {
+          pendingSeekSec = clamped;
+        }
+      } else {
+        pendingSeekSec = clamped;
+      }
+      updateMediaSessionPosition();
+      persistState();
+      syncTimeUiOnly();
+      broadcast({
+        type: 'state_sync',
+        reason: 'seek',
+        trackId: state.activeTrackId,
+        currentTime: state.currentTime,
+        duration: dur,
+        playbackRate: state.playbackRate,
+        isPlaying: state.isPlaying,
+        completedIds: [...state.completedIds],
+      });
+    }
+
+    function seekBy(delta) {
+      seekTo((Number(audio.currentTime) || state.currentTime || 0) + delta);
+    }
+
+    function nextTrack() {
+      const next = getAdjacentTrack(1);
+      if (next) {
+        playTrack(next.id, {
+          channel: state.activePlaylistId ? null : state.queueChannel,
+          keepPlaylist: Boolean(state.activePlaylistId),
+          restart: true,
+        });
+      } else {
+        showToast('已经是当前队列最后一讲');
+      }
+    }
+
+    function prevTrack() {
+      if ((state.currentTime || 0) > 6 && audio.src) {
+        seekTo(0);
+        return;
+      }
+      const prev = getAdjacentTrack(-1);
+      if (prev) {
+        playTrack(prev.id, {
+          channel: state.activePlaylistId ? null : state.queueChannel,
+          keepPlaylist: Boolean(state.activePlaylistId),
+          restart: true,
+        });
+      } else {
+        seekTo(0);
+      }
+    }
+
+    function cycleSpeed() {
+      const idx = SPEED_STEPS.indexOf(state.playbackRate);
+      const next = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+      state.playbackRate = next;
+      audio.playbackRate = next;
+      persistState();
+      showToast(`倍速已切换为 ${formatRate(next)}`);
+      renderApp();
+    }
+
+    function cycleSleep() {
+      if (sleepTimer) {
+        clearInterval(sleepTimer);
+        sleepTimer = null;
+      }
+      const idx = SLEEP_STEPS.indexOf(state.sleepMode);
+      const next = SLEEP_STEPS[(idx + 1) % SLEEP_STEPS.length];
+      state.sleepMode = next;
+      if (next === '15m' || next === '30m') {
+        state.sleepRemainingSec = next === '15m' ? 900 : 1800;
+        sleepTimer = setInterval(() => {
+          if (state.sleepRemainingSec <= 1) {
+            clearInterval(sleepTimer);
+            sleepTimer = null;
+            state.sleepMode = 'off';
+            state.sleepRemainingSec = 0;
+            pause();
+            showToast('定时停播已到，随身听已暂停');
+            renderApp();
+            return;
+          }
+          state.sleepRemainingSec -= 1;
+          const sleepEl = document.querySelector('[data-fp-sleep-text]');
+          if (sleepEl) sleepEl.textContent = getSleepTag() || '定时';
+        }, 1000);
+        showToast(`已开启定时停播：${next === '15m' ? '15 分钟' : '30 分钟'}`);
+      } else if (next === 'end_of_track') {
+        state.sleepRemainingSec = 0;
+        showToast('播完本讲后自动暂停');
+      } else {
+        state.sleepRemainingSec = 0;
+        showToast('已关闭定时停播');
+      }
+      renderApp();
+    }
+
+    function playChannel(ch) {
+      const validCh = VALID_CHANNELS.includes(ch) ? ch : 'all';
+      const list = getChannelTracks(validCh);
+      if (!list.length) return;
+      state.activePlaylistId = null;
+      state.customQueueIds = null;
+      state.activeChannel = validCh;
+      state.queueChannel = validCh;
+
+      const cur = getTrack(state.activeTrackId);
+      const curMatchesCh = Boolean(
+        cur && (validCh === 'all' || cur.channel === validCh || (validCh === 'column' && cur.isAlbum))
+      );
+      if (curMatchesCh && state.isPlaying) {
+        pause();
+        return;
+      }
+      if (curMatchesCh && audio.src) {
+        resumeOrPlay();
+        return;
+      }
+      const firstUnplayed = list.find((t) => !state.completedIds.has(t.id)) || list[0];
+      playTrack(firstUnplayed.id, { channel: validCh });
+    }
+
+    function playPlaylist(plId) {
+      const pl = getCuratedPlaylists().find((p) => p.id === plId);
+      if (!pl || !pl.trackIds.length) return;
+      if (state.activePlaylistId === pl.id && pl.trackIds.includes(state.activeTrackId)) {
+        if (state.isPlaying) {
+          pause();
+          return;
+        }
+        if (audio.src) {
+          resumeOrPlay();
+          return;
+        }
+      }
+      state.activePlaylistId = pl.id;
+      state.customQueueIds = [...pl.trackIds];
+      const target = pl.trackIds.find((id) => !state.completedIds.has(id)) || pl.trackIds[0];
+      showToast(`已开启精选听单「${pl.title}」`);
+      playTrack(target, { keepPlaylist: true });
+    }
+
+    function openInMainSite(routeHash = '') {
+      const targetUrl = `./index.html${routeHash || ''}`;
+      if (routeHash && bc) {
+        broadcast({ type: 'navigate_main', routeHash });
+      }
+      if (window.opener && !window.opener.closed) {
+        try {
+          if (routeHash) window.opener.location.hash = routeHash;
+          window.opener.focus();
+          return;
+        } catch {
+          // cross-origin or severed opener -> open tab
+        }
+      }
+      window.open(targetUrl, '_blank', 'noopener');
+    }
+
+    // Audio Events
+    audio.addEventListener('loadedmetadata', () => {
+      const dur = Number(audio.duration);
+      if (Number.isFinite(dur) && dur > 0) state.duration = dur;
+      audio.playbackRate = state.playbackRate;
+      if (pendingSeekSec !== null) {
+        const target = Math.min(Math.max(0, pendingSeekSec), Math.max(0, (state.duration || 0) - 1.5));
+        pendingSeekSec = null;
+        if (target > 0.5) {
+          try {
+            audio.currentTime = target;
+            state.currentTime = target;
+          } catch {}
+        }
+      }
+      updateMediaSessionPosition();
+      syncTimeUiOnly();
+    });
+
+    audio.addEventListener('play', () => {
+      state.isPlaying = true;
+      state.reclaimedByMain = false;
+      updateLiveStrip();
+      updateMediaSessionState();
+      updateMediaSessionMetadata();
+      updateMediaSessionPosition();
+      broadcast({
+        type: 'claim_playback',
+        trackId: state.activeTrackId,
+        currentTime: state.currentTime,
+        duration: effectiveDuration(),
+        playbackRate: state.playbackRate,
+        queueChannel: state.queueChannel,
+        isPlaying: true,
+      });
+      const startedTrack = getTrack(state.activeTrackId);
+      if (startedTrack) {
+        telemetry.playStart(startedTrack, {
+          resume: Number(state.currentTime) > 2,
+          teaser: Boolean(state.playingTeaser),
+          sec: Number(state.currentTime) || 0,
+        });
+      }
+      renderApp();
+    });
+
+    audio.addEventListener('pause', () => {
+      state.isPlaying = false;
+      updateLiveStrip();
+      updateMediaSessionState();
+      persistState();
+      broadcast({
+        type: 'state_sync',
+        reason: 'pause',
+        trackId: state.activeTrackId,
+        currentTime: state.currentTime,
+        duration: effectiveDuration(),
+        playbackRate: state.playbackRate,
+        isPlaying: false,
+        completedIds: [...state.completedIds],
+      });
+      renderApp();
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (isSeeking) return;
+      const cur = Number(audio.currentTime) || 0;
+      const dur = Number(audio.duration);
+      state.currentTime = cur;
+      if (Number.isFinite(dur) && dur > 0) state.duration = dur;
+
+      const effDur = effectiveDuration();
+      let justCompleted = false;
+      if (
+        state.activeTrackId &&
+        effDur > 0 &&
+        cur / effDur >= COMPLETE_RATIO &&
+        !state.completedIds.has(state.activeTrackId)
+      ) {
+        state.completedIds.add(state.activeTrackId);
+        justCompleted = true;
+        persistState();
+      }
+
+      const progressTrack = getTrack(state.activeTrackId);
+      if (progressTrack) {
+        telemetry.progress(progressTrack, cur, effDur, { teaser: Boolean(state.playingTeaser) });
+        if (justCompleted) {
+          telemetry.complete(progressTrack, {
+            teaser: Boolean(state.playingTeaser),
+            sec: cur,
+            dur: effDur,
+          });
+        }
+      }
+
+      const now = Date.now();
+      if (now - lastSaveAt >= 3000) persistState();
+      if (now - lastBroadcastAt >= 2000) {
+        lastBroadcastAt = now;
+        broadcast({
+          type: 'state_sync',
+          reason: justCompleted ? 'completed' : 'time',
+          trackId: state.activeTrackId,
+          currentTime: cur,
+          duration: effDur,
+          playbackRate: state.playbackRate,
+          isPlaying: state.isPlaying,
+          completedIds: [...state.completedIds],
+        });
+      }
+
+      if (justCompleted) renderApp();
+      else syncTimeUiOnly();
+    });
+
+    audio.addEventListener('ended', () => {
+      state.isPlaying = false;
+      const finishedTrack = getTrack(state.activeTrackId);
+      if (finishedTrack) {
+        telemetry.complete(finishedTrack, {
+          teaser: Boolean(state.playingTeaser),
+          sec: Number(audio.currentTime) || Number(state.duration) || 0,
+          dur: Number(state.duration) || 0,
+        });
+      }
+      if (state.activeTrackId) {
+        state.completedIds.add(state.activeTrackId);
+        delete positions[state.activeTrackId];
+      }
+      persistState();
+
+      if (state.sleepMode === 'end_of_track') {
+        state.sleepMode = 'off';
+        showToast('本讲已播完，定时停播已生效');
+        renderApp();
+        return;
+      }
+
+      if (state.autoPlayNext) {
+        const next = getAdjacentTrack(1);
+        if (next) {
+          playTrack(next.id, {
+            channel: state.activePlaylistId ? null : state.queueChannel,
+            keepPlaylist: Boolean(state.activePlaylistId),
+            restart: true,
+          });
+          return;
+        }
+        showToast('当前队列全部节目已收听完毕！');
+      }
+      renderApp();
+    });
+
+    audio.addEventListener('error', () => {
+      state.isPlaying = false;
+      updateLiveStrip();
+      updateMediaSessionState();
+      const curTrack = getTrack(state.activeTrackId);
+      if (curTrack?.isAlbum && curTrack.isPaid) {
+        if (state.playingTeaser) {
+          showToast('该讲 45 秒导语试听音频同步中，您可先听免费奇数讲或前往主站专栏');
+        } else {
+          applyAlbumStatusBySlug({ [curTrack.albumSlug || 'breaker-map']: { unlocked: false, promoFree: false } });
+          showToast(`该讲为《${curTrack.albumTitle || '精研专栏'}》专享内容，请前往主站「精研专栏」查看`);
+        }
+      } else {
+        showToast('当前音频加载失败，请稍后重试');
+      }
+      renderApp();
+    });
+
+    // MediaSession bindings
+    if ('mediaSession' in navigator) {
+      const handlers = [
+        ['play', () => resumeOrPlay()],
+        ['pause', () => pause()],
+        ['previoustrack', () => prevTrack()],
+        ['nexttrack', () => nextTrack()],
+        ['seekbackward', (d) => seekBy(-(Number(d?.seekOffset) || 15))],
+        ['seekforward', (d) => seekBy(Number(d?.seekOffset) || 15)],
+        ['seekto', (d) => { if (d && typeof d.seekTime === 'number') seekTo(d.seekTime); }],
+      ];
+      for (const [act, fn] of handlers) {
+        try { navigator.mediaSession.setActionHandler(act, fn); } catch {}
+      }
+    }
+
+    // BroadcastChannel incoming messages from Main Site
+    if (bc) {
+      bc.addEventListener('message', (ev) => {
+        const msg = ev?.data;
+        if (!msg || typeof msg !== 'object' || msg.senderId === instanceId) return;
+
+        if (msg.type === 'admin_session_change') {
+          refreshAlbumEntitlement();
+          return;
+        }
+
+        if (msg.type === 'album_entitlement') {
+          if (msg.bySlug && typeof msg.bySlug === 'object') {
+            applyAlbumStatusBySlug(msg.bySlug, { adminContext: msg.adminContext || null });
+          } else {
+            const targetSlug = msg.albumSlug || 'breaker-map';
+            applyAlbumStatusBySlug({
+              [targetSlug]: {
+                unlocked: Boolean(msg.unlocked || msg.promoFree),
+                promoFree: Boolean(msg.promoFree),
+              },
+            }, { adminContext: msg.adminContext || null });
+          }
+          return;
+        }
+
+        if (msg.type === 'claim_playback' && msg.role === 'main') {
+          suppressBroadcast = true;
+          if (!audio.paused) audio.pause();
+          suppressBroadcast = false;
+          state.isPlaying = false;
+          state.reclaimedByMain = true;
+          if (msg.trackId && hasTrack(msg.trackId)) state.activeTrackId = msg.trackId;
+          if (typeof msg.currentTime === 'number') state.currentTime = msg.currentTime;
+          updateLiveStrip();
+          renderApp();
+          return;
+        }
+
+        if (msg.type === 'state_sync' && msg.role === 'main' && !state.isPlaying) {
+          if (msg.trackId && hasTrack(msg.trackId)) {
+            state.activeTrackId = msg.trackId;
+            state.duration = Number(msg.duration) || Number(getTrack(msg.trackId)?.durationSec || 0);
+          }
+          if (typeof msg.currentTime === 'number') state.currentTime = msg.currentTime;
+          if (Array.isArray(msg.completedIds)) {
+            msg.completedIds.forEach((id) => { if (hasTrack(id)) state.completedIds.add(id); });
+          }
+          if (msg.reason === 'time') syncTimeUiOnly();
+          else renderApp();
+          return;
+        }
+
+        if (msg.type === 'remote_command') {
+          if (msg.command === 'pause') {
+            suppressBroadcast = true;
+            if (!audio.paused) audio.pause();
+            suppressBroadcast = false;
+          } else if (msg.command === 'toggle') {
+            togglePlayPause();
+          } else if (msg.command === 'focus') {
+            try { window.focus(); } catch {}
+          } else if (msg.command === 'close') {
+            window.close();
+          }
+          return;
+        }
+
+        if (msg.type === 'theme_sync' && (msg.theme === 'dark' || msg.theme === 'light')) {
+          document.documentElement.dataset.theme = msg.theme;
+        }
+      });
+    }
+
+    const notifyClosed = () => {
+      persistState();
+      broadcast({
+        type: 'popup_closed',
+        trackId: state.activeTrackId,
+        currentTime: state.currentTime,
+        duration: effectiveDuration(),
+        playbackRate: state.playbackRate,
+        queueChannel: state.queueChannel,
+      });
+    };
+    window.addEventListener('pagehide', notifyClosed);
+    window.addEventListener('beforeunload', notifyClosed);
+
+    // Rendering
+    function formatTranscriptHtml(track) {
+      if (!track) return '<p>暂无伴读口语讲义。</p>';
+      if (Array.isArray(track.transcript) && track.transcript.length > 0) {
+        return track.transcript.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      }
+      const raw = String(track.script || '').trim();
+      if (!raw) return '<p>暂无伴读口语讲义。</p>';
+      return raw.split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    }
+
+    function buildPlaylistGroupsHtml() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const base = q ? [...RADIO_TRACKS, ...ALBUM_RADIO_TRACKS] : getChannelTracks(state.activeChannel);
+      const filtered = q
+        ? base.filter((t) =>
+            `${t.id} ${t.title} ${t.subtitle || ''} ${t.summary || ''} ${t.thinkQuestion || ''} ${getChannelDisplayName(t.channel)}`
+              .toLowerCase()
+              .includes(q)
+          )
+        : base;
+
+      if (!filtered.length) {
+        return `<div class="fp-empty">未找到与「${escapeHtml(state.searchQuery)}」匹配的播客节目。</div>`;
+      }
+
+      const channels = q
+        ? [...ORDERED_CHANNELS, ...ORDERED_COLUMN_CHANNELS]
+        : state.activeChannel === 'all'
+          ? ORDERED_CHANNELS
+          : state.activeChannel === 'column'
+            ? ORDERED_COLUMN_CHANNELS
+            : [state.activeChannel];
+      const hitBar = q
+        ? `<div class="qf-search-hit-bar"><span>检索到 <strong>${filtered.length}</strong> 讲匹配节目</span><button type="button" class="qf-link-btn" data-fp-action="clear-search">清除搜索</button></div>`
+        : '';
+
+      const groups = channels
+        .map((chKey) => {
+          const list = filtered.filter((t) => t.channel === chKey);
+          if (!list.length) return '';
+          const grpDur = list.reduce((s, t) => s + (Number(t.durationSec) || 0), 0);
+          const rows = list
+            .map((t, idx) => {
+              const isActive = t.id === state.activeTrackId;
+              const isPlay = isActive && state.isPlaying;
+              const isDone = state.completedIds.has(t.id);
+              const badge = isPlay
+                ? `<span class="qf-eq" aria-hidden="true"><i></i><i></i><i></i></span>`
+                : isDone && !isActive
+                  ? '✓'
+                  : String(idx + 1).padStart(2, '0');
+              const slugPromo = t.isAlbum ? isSlugPromoFree(t.albumSlug) : false;
+              const slugUnlocked = t.isAlbum ? isSlugUnlocked(t.albumSlug) : false;
+              const slugSource = t.isAlbum ? getSlugUnlockSource(t.albumSlug) : 'none';
+              const epReady = t.isAlbum ? isEpisodeAudioReady(t) : true;
+              const notReady = t.isAlbum && !epReady && (t.free || slugUnlocked || t.teaserReady === false);
+              const albTag = t.isAlbum
+                ? notReady
+                  ? ' · 精制制作中'
+                  : t.free
+                    ? ' · 永久免费'
+                    : slugSource === 'admin'
+                      ? ' · 站长全免'
+                      : slugPromo
+                        ? ' · 限时全免'
+                        : slugUnlocked
+                          ? ' · 已解锁'
+                          : ' · 45s试听'
+                : '';
+              return `
+                <button type="button" class="qf-track-row ${getChannelPillClass(chKey)} ${isActive ? 'is-active' : ''} ${isDone ? 'is-listened' : ''}" data-fp-track="${escapeHtml(t.id)}">
+                  <span class="qf-track-index">${badge}</span>
+                  <span class="qf-track-info">
+                    <span class="qf-track-name">${escapeHtml(t.title)}</span>
+                    <span class="qf-track-sub">${escapeHtml((t.subtitle || t.summary || '') + albTag)}</span>
+                  </span>
+                  <span class="qf-track-dur">${notReady ? '待上线' : t.isAlbum && t.isPaid && !slugUnlocked ? '00:45' : formatDuration(t.durationSec)}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <section class="qf-group-section">
+              <div class="qf-group-head">
+                <span class="qf-group-title">
+                  <span class="qf-channel-pill ${getChannelPillClass(chKey)}" style="height:18px;font-size:10px;padding:0 6px;">${getChannelShortBadge(chKey)}</span>
+                  <span>${escapeHtml(getChannelDisplayName(chKey))}</span>
+                </span>
+                <span class="qf-group-meta">${list.length} 讲 · ${formatApproxMinutes(grpDur)}</span>
+              </div>
+              <div class="qf-track-list">${rows}</div>
+            </section>
+          `;
+        })
+        .join('');
+
+      return `${hitBar}${groups}`;
+    }
+
+    function syncTimeUiOnly() {
+      const dur = effectiveDuration();
+      const cur = state.currentTime || 0;
+      const slider = document.querySelector('[data-fp-slider]');
+      const curEl = document.querySelector('[data-fp-cur]');
+      const durEl = document.querySelector('[data-fp-dur]');
+      if (slider && !isSeeking) {
+        slider.max = String(Math.max(1, Math.floor(dur)));
+        slider.value = String(Math.floor(cur));
+      }
+      if (curEl && !isSeeking) curEl.textContent = formatDuration(cur);
+      if (durEl) durEl.textContent = formatDuration(dur);
+    }
+
+    function renderApp() {
+      const host = document.getElementById('fp-main-body');
+      if (!host) return;
+
+      updateLiveStrip();
+
+      if (!RADIO_TRACKS.length) {
+        host.innerHTML = `<div class="fp-empty">随身听音频清单为空，请确认 radio-manifest.js 已就绪。</div>`;
+        return;
+      }
+
+      const wasSearchFocused = document.activeElement?.matches?.('[data-fp-search]');
+      const ch = state.activeChannel;
+      const allStats = getChannelStats('all', state.completedIds);
+      const deepStats = getChannelStats('deep', state.completedIds);
+      const mxStats = getChannelStats('maoxuan', state.completedIds);
+      const notesStats = getChannelStats('notes', state.completedIds);
+      const volStats = getChannelStats('volumes', state.completedIds);
+      const praxisStats = getChannelStats('praxis', state.completedIds);
+      const colStats = getChannelStats('column', state.completedIds);
+      const colSeasonStats = Object.fromEntries(
+        COLUMN_SEASON_TABLE.map((s) => [s.channel, getChannelStats(s.channel, state.completedIds)])
+      );
+      const availableSeasons = COLUMN_SEASON_TABLE.filter(
+        (s) => Boolean(ALBUMS_BY_SLUG[s.slug]) || (colSeasonStats[s.channel]?.count || 0) > 0
+      );
+      const seasonsForBar = availableSeasons.length ? availableSeasons : COLUMN_SEASON_TABLE;
+      const seasonCountLabel = seasonsForBar.length >= 6 ? '六季' : seasonsForBar.length >= 5 ? '五季' : seasonsForBar.length >= 4 ? '四季' : seasonsForBar.length >= 3 ? '三季' : seasonsForBar.length === 2 ? '双季' : '精研';
+      const curStats =
+        ch === 'deep'
+          ? deepStats
+          : ch === 'maoxuan'
+            ? mxStats
+            : ch === 'notes'
+              ? notesStats
+              : ch === 'volumes'
+                ? volStats
+                : ch === 'praxis'
+                  ? praxisStats
+                  : colSeasonStats[ch]
+                    ? colSeasonStats[ch]
+                    : ch === 'column'
+                      ? colStats
+                      : allStats;
+      const totalSiteTracks = allStats.count + colStats.count;
+      const totalSiteListened = allStats.listenedCount + colStats.listenedCount;
+      const pct = totalSiteTracks > 0 ? Math.round((totalSiteListened / totalSiteTracks) * 100) : 0;
+
+      const activeTrack = getTrack(state.activeTrackId) || RADIO_TRACKS[0];
+      const dur = effectiveDuration();
+      const cur = state.currentTime || 0;
+      const sleepTag = getSleepTag();
+      const isChPlaying =
+        !state.activePlaylistId &&
+        state.isPlaying &&
+        (ch === 'all' || activeTrack?.channel === ch || (ch === 'column' && activeTrack?.isAlbum));
+
+      const curatedList = getCuratedPlaylists();
+      const curatedHtml = curatedList.length
+        ? `
+          <section class="qf-curated-section" aria-label="精选主题听单">
+            <div class="qf-curated-head">
+              <span class="qf-curated-heading">✦ 5 套精选主题听单 · 一键连播</span>
+              <span class="qf-curated-hint">左右滑动选单</span>
+            </div>
+            <div class="qf-curated-strip">
+              ${curatedList
+                .map((pl) => {
+                  const isAct = state.activePlaylistId === pl.id;
+                  const isPlPlay = isAct && state.isPlaying;
+                  const done = pl.trackIds.reduce((c, id) => c + (state.completedIds.has(id) ? 1 : 0), 0);
+                  return `
+                    <button type="button" class="qf-curated-card ${isAct ? 'is-active' : ''}" data-fp-playlist="${escapeHtml(pl.id)}">
+                      <div class="qf-curated-card-top">
+                        <span class="qf-curated-badge">${escapeHtml(pl.badge || '精选')}</span>
+                        <span class="qf-curated-count tabular-nums">${done}/${pl.trackIds.length} 讲</span>
+                      </div>
+                      <div class="qf-curated-title">${escapeHtml(pl.title)}</div>
+                      <div class="qf-curated-desc">${escapeHtml(pl.desc || '')}</div>
+                      <div class="qf-curated-cta">${isPlPlay ? '⏸ 正在连播听单' : '▶ 连播此听单'}</div>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+        `
+        : '';
+
+      const routeHash =
+        activeTrack?.routeHash ||
+        (activeTrack?.channel === 'maoxuan'
+          ? `#curriculum/${activeTrack.id}`
+          : activeTrack?.channel === 'notes'
+            ? `#notes/${activeTrack.id}`
+            : activeTrack?.channel === 'volumes'
+              ? '#curriculum/archive'
+              : '#history');
+
+      host.innerHTML = `
+        <section class="qf-focus-card" aria-label="当前播放节目">
+          <div class="qf-focus-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="qf-channel-pill ${getChannelPillClass(activeTrack.channel)}">${escapeHtml(getChannelDisplayName(activeTrack.channel))}</span>
+              ${activeTrack.speaker ? `<span class="fp-badge is-mono">${escapeHtml(activeTrack.speaker)}</span>` : ''}
+            </div>
+            <span class="fp-badge ${state.isPlaying ? 'is-accent' : ''}">
+              ${state.isPlaying ? '● 跨站连播中' : state.completedIds.has(activeTrack.id) ? '✓ 已听完' : '已暂停'}
+            </span>
+          </div>
+
+          <div>
+            <h1 class="qf-focus-title">${escapeHtml(activeTrack.title)}</h1>
+            ${activeTrack.subtitle ? `<p class="qf-focus-sub">${escapeHtml(activeTrack.subtitle)}</p>` : ''}
+          </div>
+
+          <div class="qf-focus-player">
+            <div class="qf-focus-slider-row">
+              <span class="qf-focus-time" data-fp-cur>${formatDuration(cur)}</span>
+              <input type="range" class="qf-focus-range" data-fp-slider min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(cur)}" aria-label="音频播放进度" />
+              <span class="qf-focus-time" style="text-align:right;" data-fp-dur>${formatDuration(dur)}</span>
+            </div>
+
+            <div class="qf-focus-controls">
+              <button type="button" class="qf-util-btn tabular-nums" data-fp-action="speed" title="切换播放倍速">${formatRate(state.playbackRate)}</button>
+              <div class="qf-focus-main-btns">
+                <button type="button" class="qf-ctrl-btn" data-fp-action="prev" title="上一讲" aria-label="上一讲">${ICONS.prev}</button>
+                <button type="button" class="qf-ctrl-btn" data-fp-action="back15" title="后退 15 秒" aria-label="后退 15 秒">${ICONS.back15}</button>
+                <button type="button" class="qf-ctrl-btn qf-ctrl-btn-play" data-fp-action="toggle" title="播放 / 暂停" aria-label="播放或暂停">${state.isPlaying ? ICONS.pause : ICONS.play}</button>
+                <button type="button" class="qf-ctrl-btn" data-fp-action="next" title="下一讲" aria-label="下一讲">${ICONS.next}</button>
+              </div>
+              <button type="button" class="qf-util-btn ${sleepTag ? 'is-active' : ''}" data-fp-action="sleep" title="定时停播">
+                ${ICONS.moon}<span data-fp-sleep-text>${sleepTag || '定时'}</span>
+              </button>
+            </div>
+          </div>
+
+          ${
+            activeTrack.summary || activeTrack.thinkQuestion
+              ? `
+            <button type="button" class="fp-insight-mobile-toggle" data-fp-action="toggle-insight" aria-expanded="${state.insightExpanded}">
+              <span>💡 本讲提要${activeTrack.thinkQuestion ? ' · 散步思辨题' : ''}</span>
+              <span>${state.insightExpanded ? '收起 ▴' : '展开 ▾'}</span>
+            </button>
+            <div class="qf-insight-stack ${state.insightExpanded ? '' : 'is-mobile-collapsed'}">
+              ${
+                activeTrack.summary
+                  ? `<div class="qf-insight-box is-summary"><span class="qf-insight-label">本讲提要</span><div>${escapeHtml(activeTrack.summary)}</div></div>`
+                  : ''
+              }
+              ${
+                activeTrack.thinkQuestion
+                  ? `<div class="qf-insight-box is-question"><span class="qf-insight-label">散步思辨题</span><div>${escapeHtml(activeTrack.thinkQuestion)}</div></div>`
+                  : ''
+              }
+            </div>
+          `
+              : ''
+          }
+
+          <div class="qf-focus-footer">
+            <button type="button" class="fp-btn" data-fp-action="toggle-script">
+              ${state.scriptExpanded ? '▲ 收起伴读口语讲义' : '📖 展开伴读口语讲义'}
+            </button>
+            <button type="button" class="fp-btn" data-fp-action="jump-main" data-route="${escapeHtml(routeHash)}">
+              在主站打开本篇深读 →
+            </button>
+          </div>
+
+          ${
+            state.scriptExpanded
+              ? `<div class="qf-script-panel" aria-label="伴读口语讲义">${formatTranscriptHtml(activeTrack)}</div>`
+              : ''
+          }
+        </section>
+
+        ${curatedHtml}
+
+        <div class="qf-drawer-top-controls">
+          <div class="qf-channel-tabs is-six-cols" role="tablist" aria-label="频道筛选">
+            <button type="button" class="qf-channel-tab ${ch === 'all' ? 'active' : ''}" data-fp-tab="all" role="tab" aria-selected="${ch === 'all'}">
+              <span>全部</span><span class="qf-channel-tab-count">${allStats.count}</span>
+            </button>
+            <button type="button" class="qf-channel-tab is-deep-tab ${ch === 'deep' ? 'active' : ''}" data-fp-tab="deep" role="tab" aria-selected="${ch === 'deep'}">
+              <span>长深讲</span><span class="qf-channel-tab-count">${deepStats.count}</span>
+            </button>
+            <button type="button" class="qf-channel-tab ${ch === 'maoxuan' ? 'active' : ''}" data-fp-tab="maoxuan" role="tab" aria-selected="${ch === 'maoxuan'}">
+              <span>毛选</span><span class="qf-channel-tab-count">${mxStats.count}</span>
+            </button>
+            <button type="button" class="qf-channel-tab ${ch === 'notes' ? 'active' : ''}" data-fp-tab="notes" role="tab" aria-selected="${ch === 'notes'}">
+              <span>批注</span><span class="qf-channel-tab-count">${notesStats.count}</span>
+            </button>
+            <button type="button" class="qf-channel-tab ${ch === 'volumes' ? 'active' : ''}" data-fp-tab="volumes" role="tab" aria-selected="${ch === 'volumes'}">
+              <span>卷册</span><span class="qf-channel-tab-count">${volStats.count}</span>
+            </button>
+            <button type="button" class="qf-channel-tab ${ch === 'praxis' ? 'active' : ''}" data-fp-tab="praxis" role="tab" aria-selected="${ch === 'praxis'}">
+              <span>史脉</span><span class="qf-channel-tab-count">${praxisStats.count}</span>
+            </button>
+          </div>
+
+          <div class="qf-drawer-action-row">
+            <button type="button" class="fp-btn fp-btn-primary" data-fp-play-channel="${escapeHtml(ch)}" style="padding:0 12px;">
+              ${isChPlaying ? '⏸ 暂停当前连播' : `▶ 一键连播本频道 (${curStats.count} 讲)`}
+            </button>
+            <button type="button" class="qf-autonext-toggle ${state.autoPlayNext ? 'is-on' : ''}" data-fp-action="autonext" aria-pressed="${state.autoPlayNext}">
+              <span class="qf-switch-pill" aria-hidden="true"></span>
+              <span>自动连播</span>
+            </button>
+          </div>
+
+          <div class="qf-progress-strip">
+            <div class="qf-progress-meta">
+              <span>全站已听 <strong style="color:var(--af-ink);">${totalSiteListened} / ${totalSiteTracks}</strong> 讲（${allStats.count} 导听 + ${colStats.count} 专栏）</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="qf-progress-track">
+              <div class="qf-progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:var(--pf-gold-soft,rgba(166,106,34,0.1));border:1px solid var(--pf-gold-border,rgba(166,106,34,0.28));">
+            <div style="min-width:0;font-size:12px;color:var(--af-ink);flex:1 1 180px;">
+              <strong>${seasonCountLabel}精研 · ${colStats.count}讲</strong>
+              <span style="color:var(--af-ink-2);margin-left:4px;">${(() => {
+                if (isAdminBypassActive()) return '🏛️ 站长全免 · 全轨畅听';
+                const freeSeasons = seasonsForBar.filter((s) => isSlugPromoFree(s.slug));
+                const paidSeasons = seasonsForBar.filter((s) => !isSlugPromoFree(s.slug));
+                if (freeSeasons.length === seasonsForBar.length && freeSeasons.length > 0) return '🎁 创刊限时全免';
+                if (freeSeasons.length > 0 && paidSeasons.length > 0) {
+                  const freeLbl = freeSeasons.length >= 2
+                    ? `${freeSeasons[0].code}–${freeSeasons[freeSeasons.length - 1].code}`
+                    : freeSeasons.map((s) => s.code).join('/');
+                  const paidLbl = paidSeasons.map((s) => s.code).join('/');
+                  return `🎁 ${escapeHtml(freeLbl)} 限免 · ${escapeHtml(paidLbl)} 早鸟/试听`;
+                }
+                if (seasonsForBar.length > 0 && seasonsForBar.every((s) => isSlugUnlocked(s.slug))) return '✓ 已解锁完整版';
+                return '奇数讲免费 · 偶数讲45s试听';
+              })()}</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0;">
+              ${seasonsForBar
+                .map((s) => {
+                  const cnt = colSeasonStats[s.channel]?.count || 0;
+                  return `<button type="button" class="fp-btn ${ch === s.channel ? 'fp-btn-primary' : ''}" data-fp-tab="${escapeHtml(s.channel)}" style="min-height:34px;height:34px;font-size:11.5px;padding:0 8px;">${escapeHtml(s.shortLabel)}(${cnt})</button>`;
+                })
+                .join('')}
+              <a class="fp-btn" href="./#column/${escapeHtml(DEFAULT_COLUMN_SLUG)}" target="_blank" rel="noopener" style="min-height:34px;height:34px;font-size:11.5px;padding:0 8px;text-decoration:none;">专栏页</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="qf-search-box">
+          <span class="qf-search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            class="qf-search-input"
+            data-fp-search
+            value="${escapeHtml(state.searchQuery)}"
+            placeholder="检索全站 ${totalSiteTracks} 讲篇名、典籍、诗词或${seasonCountLabel}专栏…"
+            aria-label="检索随身听节目"
+            autocomplete="off"
+          />
+          <button type="button" class="qf-search-clear" data-fp-action="clear-search" aria-label="清除搜索" ${state.searchQuery.trim() ? '' : 'hidden'}>×</button>
+        </div>
+
+        <div class="qf-playlist" data-fp-playlist-host aria-label="全部播客选集">${buildPlaylistGroupsHtml()}</div>
+      `;
+
+      if (wasSearchFocused) {
+        const inp = host.querySelector('[data-fp-search]');
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch {}
+        }
+      }
+    }
+
+    // Global Delegation
+    document.getElementById('btn-fp-theme')?.addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      broadcast({ type: 'theme_sync', theme: next });
+    });
+
+    document.getElementById('btn-fp-back-main')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openInMainSite('');
+    });
+
+    document.getElementById('btn-fp-footer-main')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openInMainSite('');
+    });
+
+    document.getElementById('btn-fp-reclaim')?.addEventListener('click', () => {
+      resumeOrPlay();
+    });
+
+    document.getElementById('btn-fp-autoplay-go')?.addEventListener('click', () => {
+      resumeOrPlay();
+    });
+
+    const mainBody = document.getElementById('fp-main-body');
+    mainBody.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-fp-tab]');
+      if (tab) {
+        state.activeChannel = tab.dataset.fpTab;
+        persistState();
+        renderApp();
+        return;
+      }
+
+      const playCh = e.target.closest('[data-fp-play-channel]');
+      if (playCh) {
+        playChannel(playCh.dataset.fpPlayChannel);
+        return;
+      }
+
+      const plBtn = e.target.closest('[data-fp-playlist]');
+      if (plBtn) {
+        playPlaylist(plBtn.dataset.fpPlaylist);
+        return;
+      }
+
+      const trackBtn = e.target.closest('[data-fp-track]');
+      if (trackBtn) {
+        const tid = trackBtn.dataset.fpTrack;
+        if (state.activeTrackId === tid && state.isPlaying) pause();
+        else if (state.activeTrackId === tid && audio.src) resumeOrPlay();
+        else playTrack(tid, { channel: state.activeChannel });
+        return;
+      }
+
+      const actBtn = e.target.closest('[data-fp-action]');
+      if (!actBtn) return;
+      const act = actBtn.dataset.fpAction;
+      if (act === 'toggle') togglePlayPause();
+      else if (act === 'prev') prevTrack();
+      else if (act === 'back15') seekBy(-15);
+      else if (act === 'next') nextTrack();
+      else if (act === 'speed') cycleSpeed();
+      else if (act === 'sleep') cycleSleep();
+      else if (act === 'autonext') {
+        state.autoPlayNext = !state.autoPlayNext;
+        persistState();
+        showToast(state.autoPlayNext ? '已开启自动连播' : '已关闭自动连播');
+        renderApp();
+      } else if (act === 'toggle-script') {
+        state.scriptExpanded = !state.scriptExpanded;
+        renderApp();
+      } else if (act === 'toggle-insight') {
+        state.insightExpanded = !state.insightExpanded;
+        renderApp();
+      } else if (act === 'clear-search') {
+        state.searchQuery = '';
+        const inp = mainBody.querySelector('[data-fp-search]');
+        if (inp) { inp.value = ''; inp.focus(); }
+        const clearBtn = mainBody.querySelector('[data-fp-action="clear-search"]');
+        if (clearBtn) clearBtn.hidden = true;
+        const plHost = mainBody.querySelector('[data-fp-playlist-host]');
+        if (plHost) plHost.innerHTML = buildPlaylistGroupsHtml();
+      } else if (act === 'jump-main') {
+        openInMainSite(actBtn.dataset.route || '');
+      }
+    });
+
+    mainBody.addEventListener('input', (e) => {
+      const searchInp = e.target.closest('[data-fp-search]');
+      if (searchInp) {
+        state.searchQuery = searchInp.value || '';
+        const clearBtn = mainBody.querySelector('[data-fp-action="clear-search"]');
+        if (clearBtn) clearBtn.hidden = !state.searchQuery.trim();
+        const plHost = mainBody.querySelector('[data-fp-playlist-host]');
+        if (plHost) plHost.innerHTML = buildPlaylistGroupsHtml();
+        return;
+      }
+
+      const slider = e.target.closest('[data-fp-slider]');
+      if (!slider) return;
+      isSeeking = true;
+      const curEl = mainBody.querySelector('[data-fp-cur]');
+      if (curEl) curEl.textContent = formatDuration(Number(slider.value) || 0);
+    });
+
+    mainBody.addEventListener('change', (e) => {
+      const slider = e.target.closest('[data-fp-slider]');
+      if (!slider) return;
+      isSeeking = false;
+      seekTo(Number(slider.value) || 0);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.matches('input, textarea')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seekBy(-10);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekBy(10);
+      }
+    });
+
+    // Boot (check server entitlement first so unlocked paid album episodes stream full audio immediately)
+    renderApp();
+    refreshAlbumEntitlement().finally(() => {
+      if (shouldAutoPlay && state.activeTrackId) {
+        playTrack(state.activeTrackId, {
+          keepPlaylist: Boolean(state.activePlaylistId),
+          resumeSec: initialTime,
+        });
+      } else if (state.activeTrackId) {
+        const track = getTrack(state.activeTrackId);
+        if (track) {
+          const resolved = resolveTrackSource(track);
+          state.playingTeaser = Boolean(resolved.isTeaser);
+          audio.src = resolved.url;
+          pendingSeekSec = !resolved.isTeaser && initialTime > 0 ? initialTime : null;
+          document.title = `${track.title} · 求是随身听跨站悬浮窗`;
+          updateMediaSessionMetadata();
+          broadcast({
+            type: 'state_sync',
+            reason: 'popup_ready',
+            trackId: state.activeTrackId,
+            currentTime: state.currentTime,
+            duration: effectiveDuration(),
+            playbackRate: state.playbackRate,
+            isPlaying: false,
+            completedIds: [...state.completedIds],
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

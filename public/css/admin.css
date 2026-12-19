@@ -1,0 +1,1465 @@
+/* ==========================================================================
+   求是天枢 · PraxisForge V2.10.0 — 站长徽标、访客视角条、管理台与专栏站长态样式
+   宣纸朱墨金石书院美学 · 浅色 (#FAF6EE) & 深松烟暗夜双态 · 桌面 1440px / 移动 375px 零溢出
+   ========================================================================== */
+
+/* ==================== 1. TOPBAR ADMIN SEAL CAPSULE ==================== */
+
+.pf-admin-topbar-slot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pf-admin-topbar-slot[hidden] {
+  display: none !important;
+}
+
+.pf-admin-pill-group {
+  display: inline-flex;
+  align-items: center;
+  height: 33px;
+  border-radius: 8px;
+  border: 1px solid var(--pf-gold-border);
+  background: linear-gradient(120deg, var(--pf-gold-soft), var(--af-accent-soft));
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pf-admin-pill-group.is-visitor {
+  border-color: var(--pf-indigo-border);
+  background: var(--pf-indigo-soft);
+}
+
+.pf-admin-seal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 8px 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--af-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out);
+}
+
+.pf-admin-seal-btn:hover {
+  background: rgba(166, 106, 34, 0.14);
+}
+
+.pf-admin-seal-btn.is-visitor:hover {
+  background: rgba(29, 53, 87, 0.14);
+}
+
+.pf-admin-seal-chop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+  font-family: var(--af-font-serif);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 253, 249, 0.34);
+  flex-shrink: 0;
+}
+
+.pf-admin-seal-btn.is-visitor .pf-admin-seal-chop {
+  background: var(--pf-indigo);
+}
+
+.pf-admin-seal-text-mob {
+  display: none;
+}
+
+.pf-admin-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--pf-gold-border);
+  background: color-mix(in srgb, var(--af-surface) 76%, transparent);
+  color: var(--af-ink-2);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.pf-admin-mode-btn:hover {
+  background: var(--af-surface);
+  color: var(--af-accent);
+}
+
+.pf-admin-mode-btn.is-restore {
+  border-left-color: var(--pf-indigo-border);
+  color: var(--af-accent);
+  font-weight: 720;
+}
+
+/* ==================== 2. VISITOR PREVIEW BANNER ==================== */
+
+#pf-admin-visitor-bar-host[hidden] {
+  display: none !important;
+}
+
+.pf-admin-visitor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  margin: -8px 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--pf-indigo-border);
+  border-left: 3.5px solid var(--pf-indigo);
+  background: linear-gradient(120deg, var(--pf-indigo-soft), var(--af-surface));
+  box-shadow: var(--af-shadow-xs);
+  font-size: 12.5px;
+  color: var(--af-ink);
+}
+
+.pf-admin-visitor-bar-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  line-height: 1.48;
+}
+
+.pf-admin-visitor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pf-indigo);
+  box-shadow: 0 0 0 3px var(--pf-indigo-soft);
+  flex-shrink: 0;
+}
+
+.pf-admin-visitor-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.pf-admin-vb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+  color: var(--af-ink-2);
+  font-size: 12px;
+  font-weight: 660;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.pf-admin-vb-btn:hover {
+  background: var(--af-surface-2);
+  color: var(--af-ink);
+}
+
+.pf-admin-vb-btn.is-primary {
+  background: var(--af-accent-solid);
+  border-color: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+}
+
+.pf-admin-vb-btn.is-primary:hover {
+  background: var(--af-accent-hover);
+  border-color: var(--af-accent-hover);
+  color: var(--af-accent-fg);
+}
+
+/* ==================== 3. ACCOUNT DRAWER SUBTLE ADMIN ENTRY ==================== */
+
+.pf-admin-drawer-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--af-border-strong);
+  background: color-mix(in srgb, var(--af-surface-2) 55%, transparent);
+}
+
+.pf-admin-drawer-entry.is-active {
+  flex-direction: column;
+  align-items: stretch;
+  border-style: solid;
+  border-color: var(--pf-gold-border);
+  background: linear-gradient(135deg, var(--pf-gold-soft), var(--af-surface));
+}
+
+.pf-admin-drawer-entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pf-admin-drawer-entry-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 680;
+  color: var(--af-ink-2);
+}
+
+.pf-admin-drawer-entry.is-active .pf-admin-drawer-entry-title {
+  color: var(--af-ink);
+  font-weight: 740;
+}
+
+.pf-admin-drawer-entry-sub {
+  font-size: 11.5px;
+  color: var(--af-ink-3);
+  line-height: 1.45;
+}
+
+.pf-admin-drawer-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-mini-chop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+  font-family: var(--af-font-serif);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ==================== 4. COLUMN VIEW ADMIN FULL-ACCESS BADGE & BANNER ==================== */
+
+.pf-col-admin-badge {
+  background: linear-gradient(120deg, var(--af-accent-soft), var(--pf-gold-soft));
+  border-color: var(--pf-gold-border);
+  color: var(--af-accent);
+  font-weight: 720;
+}
+
+.pf-col-admin-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--pf-gold-border);
+  border-left: 3.5px solid var(--af-accent-solid);
+  background: linear-gradient(135deg, var(--af-formula-bg), var(--af-surface));
+}
+
+.pf-col-admin-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pf-col-admin-seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+  font-family: var(--af-font-serif);
+  font-size: 11.5px;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+}
+
+.pf-col-admin-count {
+  font-family: var(--af-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--af-emerald);
+}
+
+.pf-col-admin-banner-title {
+  font-family: var(--af-font-serif);
+  font-size: 15px;
+  font-weight: 760;
+  color: var(--af-ink);
+  line-height: 1.38;
+}
+
+.pf-col-admin-banner-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--af-ink-2);
+}
+
+.pf-col-mobile-benefit-admin {
+  border-color: var(--pf-gold-border) !important;
+  background: linear-gradient(120deg, var(--af-formula-bg), var(--af-surface)) !important;
+}
+
+.pf-col-mob-pill-admin {
+  background: var(--af-accent-solid) !important;
+  color: var(--af-accent-fg) !important;
+  border-color: transparent !important;
+}
+
+/* ==================== 5. ADMIN MODALS (LOGIN + 4-TAB CONSOLE) ==================== */
+
+.pf-admin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(18, 14, 10, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: pfAdminFadeIn 0.16s var(--ease-out);
+}
+
+@keyframes pfAdminFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pf-admin-dialog {
+  width: 100%;
+  max-width: 960px;
+  max-height: min(88vh, 840px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-bg);
+  color: var(--af-ink);
+  box-shadow: var(--af-shadow-stage);
+  overflow: hidden;
+}
+
+.pf-admin-login-dialog {
+  max-width: 440px;
+  max-height: 90vh;
+}
+
+.pf-admin-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--af-surface);
+  border-bottom: 1px solid var(--af-border);
+  flex-shrink: 0;
+}
+
+.pf-admin-dialog-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.pf-admin-head-chop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+  font-family: var(--af-font-serif);
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 253, 249, 0.34);
+  flex-shrink: 0;
+}
+
+.pf-admin-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-dialog-title {
+  margin: 0;
+  font-family: var(--af-font-serif);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--af-ink);
+  line-height: 1.25;
+}
+
+.pf-admin-ver-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pf-gold-soft);
+  border: 1px solid var(--pf-gold-border);
+  color: var(--pf-gold);
+  font-family: var(--af-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.pf-admin-dialog-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--af-ink-3);
+  line-height: 1.45;
+}
+
+.pf-admin-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pf-admin-head-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--pf-gold-border);
+  background: var(--pf-gold-soft);
+  color: var(--af-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out);
+}
+
+.pf-admin-head-mode-btn.is-visitor {
+  border-color: var(--pf-indigo-border);
+  background: var(--pf-indigo-soft);
+  color: var(--pf-indigo);
+}
+
+.pf-admin-head-mode-btn:hover {
+  filter: brightness(0.96);
+}
+
+.pf-admin-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+  color: var(--af-ink-2);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pf-admin-close-btn:hover {
+  background: var(--af-surface-2);
+  color: var(--af-ink);
+}
+
+/* Login Form Body */
+.pf-admin-login-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-admin-login-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--af-ink-2);
+  line-height: 1.6;
+}
+
+.pf-admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pf-admin-label {
+  font-size: 12px;
+  font-weight: 680;
+  color: var(--af-ink-2);
+}
+
+.pf-admin-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-admin-input,
+.pf-admin-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.pf-admin-eye-btn {
+  flex-shrink: 0;
+}
+
+.pf-admin-login-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pf-admin-alert {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pf-admin-alert.is-error {
+  background: var(--af-crimson-soft);
+  border: 1px solid var(--af-crimson-border);
+  color: var(--af-crimson);
+}
+
+.pf-admin-alert.is-info {
+  background: var(--pf-gold-soft);
+  border: 1px solid var(--pf-gold-border);
+  color: var(--af-ink);
+  font-weight: 500;
+}
+
+.pf-admin-sso-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--pf-gold-border);
+  background: linear-gradient(135deg, var(--pf-gold-soft), var(--af-surface));
+}
+
+.pf-admin-sso-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-sso-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--af-ink);
+}
+
+.pf-admin-sso-box-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--af-ink-2);
+  line-height: 1.5;
+}
+
+.pf-admin-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--af-ink-3);
+}
+
+.pf-admin-divider::before,
+.pf-admin-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--af-border);
+}
+
+.pf-admin-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--af-ink-2);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.pf-admin-checkbox-row input[type='checkbox'] {
+  margin-top: 2px;
+  accent-color: var(--af-accent-solid);
+}
+
+.pf-admin-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pf-admin-sub-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border);
+  font-size: 12px;
+}
+
+/* Console Tabs */
+.pf-admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: var(--af-surface-2);
+  border-bottom: 1px solid var(--af-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.pf-admin-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-admin-tab {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--af-ink-2);
+  font-size: 13px;
+  font-weight: 660;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+}
+
+.pf-admin-tab:hover {
+  background: var(--af-surface);
+  color: var(--af-ink);
+}
+
+.pf-admin-tab.active {
+  background: var(--af-surface);
+  border-color: var(--pf-gold-border);
+  color: var(--af-accent);
+  box-shadow: var(--af-shadow-xs);
+}
+
+/* Console Scrollable Content */
+.pf-admin-console-body {
+  padding: 18px 20px 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 280px;
+}
+
+.pf-admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pf-admin-loading,
+.pf-admin-empty {
+  padding: 22px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--af-ink-3);
+  border-radius: 12px;
+  border: 1px dashed var(--af-border-strong);
+  background: color-mix(in srgb, var(--af-surface) 70%, transparent);
+}
+
+/* KPI Grid */
+.pf-admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-admin-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--af-border);
+  background: var(--af-surface);
+  box-shadow: var(--af-shadow-xs);
+  min-width: 0;
+}
+
+.pf-admin-kpi-label {
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--af-ink-3);
+}
+
+.pf-admin-kpi-val {
+  font-family: var(--af-font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--af-ink);
+  line-height: 1.25;
+}
+
+.pf-admin-kpi-sub {
+  font-size: 11.5px;
+  color: var(--af-ink-2);
+  line-height: 1.4;
+}
+
+/* Section Card */
+.pf-admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--af-border);
+  background: var(--af-surface);
+  box-shadow: var(--af-shadow-xs);
+  min-width: 0;
+}
+
+.pf-admin-danger-card {
+  border-color: var(--af-crimson-border);
+  background: linear-gradient(120deg, var(--af-crimson-soft), var(--af-surface));
+}
+
+.pf-admin-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-card-title {
+  margin: 0;
+  font-family: var(--af-font-serif);
+  font-size: 15.5px;
+  font-weight: 760;
+  color: var(--af-ink);
+}
+
+.pf-admin-card-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--af-ink-3);
+  line-height: 1.5;
+}
+
+.pf-admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface-2);
+  color: var(--af-ink-2);
+}
+
+.pf-admin-status-pill.is-ok {
+  background: var(--af-emerald-soft);
+  border-color: var(--af-emerald-border);
+  color: var(--af-emerald);
+}
+
+.pf-admin-status-pill.is-gold {
+  background: var(--pf-gold-soft);
+  border-color: var(--pf-gold-border);
+  color: var(--pf-gold);
+}
+
+.pf-admin-status-pill.is-danger {
+  background: var(--af-crimson-soft);
+  border-color: var(--af-crimson-border);
+  color: var(--af-crimson);
+}
+
+.pf-admin-status-pill.is-muted {
+  background: var(--af-surface-2);
+  border-color: var(--af-border);
+  color: var(--af-ink-3);
+}
+
+/* Storage Meter */
+.pf-admin-meter-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pf-admin-meter-track {
+  height: 11px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border);
+  overflow: hidden;
+}
+
+.pf-admin-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--af-emerald);
+  transition: width 0.35s var(--ease-out);
+}
+
+.pf-admin-meter-fill.is-warn {
+  background: var(--pf-gold);
+}
+
+.pf-admin-meter-fill.is-danger {
+  background: var(--af-crimson);
+}
+
+.pf-admin-meter-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--af-ink-2);
+}
+
+.pf-admin-maint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--af-border);
+}
+
+.pf-admin-maint-note {
+  font-size: 12.5px;
+  color: var(--af-ink-2);
+  line-height: 1.5;
+  flex: 1 1 240px;
+}
+
+/* Audio Breakdown */
+.pf-admin-audio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pf-admin-audio-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--af-border);
+  background: var(--af-formula-bg);
+}
+
+.pf-admin-audio-tag {
+  font-family: var(--af-font-mono);
+  font-size: 11px;
+  font-weight: 680;
+  color: var(--af-accent);
+}
+
+.pf-admin-audio-tile strong {
+  font-family: var(--af-font-serif);
+  font-size: 18px;
+  color: var(--af-ink);
+}
+
+.pf-admin-audio-meta {
+  font-size: 11.5px;
+  color: var(--af-ink-3);
+}
+
+.pf-admin-season-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-season-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--af-border);
+  background: var(--af-surface-2);
+  font-size: 12px;
+  color: var(--af-ink-2);
+}
+
+.pf-admin-season-chip.is-full {
+  border-color: var(--af-emerald-border);
+  background: var(--af-emerald-soft);
+  color: var(--af-ink);
+}
+
+.pf-admin-season-chip strong {
+  font-family: var(--af-font-mono);
+  color: var(--af-emerald);
+}
+
+/* Promo Controls */
+.pf-admin-batch-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-promo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-admin-promo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--af-border);
+  background: var(--af-bg);
+}
+
+.pf-admin-promo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.pf-admin-promo-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.pf-admin-season-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--af-ink);
+  color: var(--af-surface);
+  font-family: var(--af-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pf-admin-promo-title {
+  font-family: var(--af-font-serif);
+  font-size: 14.5px;
+  color: var(--af-ink);
+}
+
+.pf-admin-promo-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--af-ink-3);
+}
+
+.pf-admin-promo-controls {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pf-admin-seg-btn {
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-right: 1px solid var(--af-border);
+  background: transparent;
+  color: var(--af-ink-2);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.pf-admin-seg-btn:last-child {
+  border-right: 0;
+}
+
+.pf-admin-seg-btn:hover {
+  background: var(--af-surface-2);
+  color: var(--af-ink);
+}
+
+.pf-admin-seg-btn.is-active {
+  background: var(--af-ink);
+  color: var(--af-surface);
+}
+
+.pf-admin-seg-btn.is-active.is-free {
+  background: var(--af-emerald);
+  color: #FFFDF9;
+}
+
+.pf-admin-seg-btn.is-active.is-paid {
+  background: var(--pf-gold);
+  color: #FFFDF9;
+}
+
+/* Gift Form & Result */
+.pf-admin-gift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-admin-gift-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.pf-admin-gift-submit-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.pf-admin-gift-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--af-emerald-border);
+  background: var(--af-emerald-soft);
+}
+
+.pf-admin-gift-result-info {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pf-admin-gift-code {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--af-surface);
+  border: 1px solid var(--af-emerald-border);
+  font-family: var(--af-font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--af-ink);
+}
+
+.pf-admin-gift-meta {
+  font-size: 12px;
+  color: var(--af-ink-2);
+}
+
+/* Tables */
+.pf-admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+  border: 1px solid var(--af-border);
+}
+
+.pf-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 600px;
+}
+
+.pf-admin-table th,
+.pf-admin-table td {
+  padding: 9px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--af-border);
+  vertical-align: middle;
+}
+
+.pf-admin-table th {
+  background: var(--af-surface-2);
+  color: var(--af-ink-3);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pf-admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.pf-admin-table tr.is-muted-row {
+  opacity: 0.65;
+}
+
+.pf-admin-mono-cell {
+  font-family: var(--af-font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.pf-admin-muted-txt {
+  font-size: 11.5px;
+  color: var(--af-ink-3);
+}
+
+/* Session Tab */
+.pf-admin-session-dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.pf-admin-session-dl > div {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--af-bg);
+  border: 1px solid var(--af-border);
+  min-width: 0;
+}
+
+.pf-admin-session-dl dt {
+  font-size: 11px;
+  font-weight: 680;
+  color: var(--af-ink-3);
+  margin-bottom: 3px;
+}
+
+.pf-admin-session-dl dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--af-ink);
+  word-break: break-all;
+}
+
+.pf-admin-mode-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-admin-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1.5px solid var(--af-border-strong);
+  background: var(--af-bg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+}
+
+.pf-admin-mode-card:hover {
+  border-color: var(--af-ink-3);
+  background: var(--af-surface-2);
+}
+
+.pf-admin-mode-card.is-selected {
+  border-color: var(--af-accent-solid);
+  background: linear-gradient(135deg, var(--af-accent-soft), var(--af-surface));
+}
+
+.pf-admin-mode-card.is-selected.is-visitor {
+  border-color: var(--pf-indigo);
+  background: linear-gradient(135deg, var(--pf-indigo-soft), var(--af-surface));
+}
+
+.pf-admin-mode-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pf-admin-mode-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--af-ink-2);
+  line-height: 1.55;
+}
+
+/* ==================== 6. RESPONSIVE ADAPTATION (0PX OVERFLOW AT 390/375PX) ==================== */
+
+@media (max-width: 1080px) {
+  .pf-admin-mode-btn {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .pf-admin-seal-btn {
+    padding: 0 6px 0 5px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pf-admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-admin-audio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-admin-gift-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-admin-session-dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-admin-mode-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Single-row 52px mobile topbar fit with zero wrap & zero overflow down to 375px */
+  body.pf-is-admin .topbar-actions {
+    gap: 4px;
+  }
+
+  body.pf-is-admin .topbar-tool-btn,
+  body.pf-is-admin .topbar-icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  body.pf-is-admin #btn-open-account {
+    max-width: 36px;
+  }
+
+  .pf-admin-pill-group {
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .pf-admin-seal-btn {
+    padding: 0 7px 0 6px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+
+  .pf-admin-seal-text-desk,
+  .pf-admin-mode-btn {
+    display: none;
+  }
+
+  .pf-admin-seal-text-mob {
+    display: inline;
+  }
+
+  .pf-admin-visitor-bar {
+    margin: -2px 0 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .pf-admin-visitor-bar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pf-admin-backdrop {
+    padding: 8px;
+    align-items: flex-end;
+  }
+
+  .pf-admin-dialog {
+    max-height: 92vh;
+    border-radius: 16px;
+  }
+
+  .pf-admin-dialog-head {
+    padding: 13px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pf-admin-dialog-title {
+    font-size: 16px;
+  }
+
+  .pf-admin-head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pf-admin-head-mode-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+
+  .pf-admin-tabs {
+    padding: 8px 8px;
+    gap: 2px;
+  }
+
+  .pf-admin-tab {
+    padding: 0 8px;
+    font-size: 12px;
+    height: 34px;
+  }
+
+  .pf-admin-console-body {
+    padding: 14px 12px 20px;
+  }
+
+  .pf-admin-card {
+    padding: 13px 12px;
+    gap: 12px;
+  }
+
+  .pf-admin-promo-row {
+    padding: 11px 10px;
+  }
+
+  .pf-admin-promo-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pf-admin-seg-btn {
+    padding: 0 4px;
+    font-size: 11.5px;
+    height: 36px;
+    text-align: center;
+  }
+
+  .pf-admin-session-dl {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-admin-gift-submit-wrap .af-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 390px) {
+  body.pf-is-admin .brand-name {
+    font-size: 14px;
+  }
+
+  body.pf-is-admin .topbar-brand {
+    gap: 5px;
+  }
+
+  body.pf-is-admin .topbar-tool-btn,
+  body.pf-is-admin .topbar-icon-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  body.pf-is-admin #btn-open-account {
+    max-width: 34px;
+  }
+
+  .pf-admin-pill-group {
+    height: 34px;
+  }
+
+  .pf-admin-seal-btn {
+    padding: 0 6px 0 5px;
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,587 @@
+/* ==========================================================================
+   求是天枢 · PraxisForge — First-Principles Core Stylesheet
+   Covers: Study-Mode Capsule, POE Gate, Counterfactual Bar, 5-Dim Topic Cards,
+           6-Dim Dialectical Radar, Socratic Coach Header & Draft Audit,
+           Dojo Interactive Controls & AI Model Picker.
+   ========================================================================== */
+
+/* ==================== 1. TOPBAR DUAL-MODE CAPSULE ==================== */
+
+.fp-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border-strong);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fp-mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--af-ink-2);
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+}
+
+.fp-mode-btn:hover {
+  color: var(--af-ink);
+}
+
+.fp-mode-btn.is-active {
+  background: var(--af-surface);
+  color: var(--af-accent);
+  border-color: var(--af-accent-border);
+  box-shadow: var(--af-shadow-xs);
+}
+
+.fp-mode-btn[data-mode="train"].is-active {
+  background: var(--af-accent-soft);
+  color: var(--af-accent);
+  border-color: var(--af-accent-border);
+}
+
+.fp-mode-ico {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ==================== 2. POE GATE & RESIDUAL FEEDBACK ==================== */
+
+.fp-lab-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fp-lab-host {
+  position: relative;
+  min-width: 0;
+}
+
+.fp-poe-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border-strong);
+  font-size: 12px;
+}
+
+.fp-poe-strip-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--af-ink);
+  font-size: 12px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+
+.fp-poe-strip-toggle:hover {
+  color: var(--af-accent);
+}
+
+.fp-poe-strip-caret {
+  font-size: 11px;
+  color: var(--af-ink-3);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.fp-poe-inline-drawer {
+  margin-top: 6px;
+}
+
+.fp-poe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(250, 246, 238, 0.84);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow-y: auto;
+  border-radius: var(--af-radius-md);
+}
+
+html[data-theme="dark"] .fp-poe-overlay {
+  background: rgba(18, 16, 14, 0.84);
+}
+
+.fp-poe-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--af-surface);
+  border: 1px solid var(--af-accent-border);
+  border-radius: var(--af-radius-md);
+  box-shadow: var(--af-shadow-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fp-poe-card--inline {
+  max-width: none;
+  box-shadow: var(--af-shadow-xs);
+}
+
+.fp-poe-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fp-poe-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--af-accent);
+  background: var(--af-accent-soft);
+  border: 1px solid var(--af-accent-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.fp-poe-subtag {
+  font-size: 11px;
+  color: var(--af-ink-3);
+}
+
+.fp-poe-prompt {
+  font-size: 13px;
+  font-weight: 640;
+  color: var(--af-ink);
+  line-height: 1.54;
+}
+
+.fp-poe-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fp-poe-opt {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: var(--af-radius-sm);
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface-2);
+  color: var(--af-ink);
+  font-size: 12.5px;
+  line-height: 1.48;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.fp-poe-opt:hover {
+  border-color: var(--af-accent-border);
+  background: var(--af-surface-hover);
+}
+
+.fp-poe-opt.is-selected {
+  border-color: var(--af-accent);
+  background: var(--af-accent-soft);
+  color: var(--af-accent);
+  font-weight: 620;
+}
+
+.fp-poe-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.fp-poe-submit {
+  appearance: none;
+  border: 1px solid var(--af-accent-solid);
+  background: var(--af-accent-solid);
+  color: var(--af-accent-fg);
+  font-size: 12px;
+  font-weight: 640;
+  padding: 6px 13px;
+  border-radius: var(--af-radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+}
+
+.fp-poe-submit:hover:not(:disabled) {
+  background: var(--af-accent-hover);
+}
+
+.fp-poe-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fp-poe-skip {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--af-ink-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fp-poe-skip:hover {
+  color: var(--af-ink);
+}
+
+.fp-poe-feedback {
+  padding: 10px 13px;
+  border-radius: var(--af-radius-sm);
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.fp-poe-feedback.is-hit {
+  border-color: var(--af-emerald-border);
+  background: var(--af-emerald-soft);
+}
+
+.fp-poe-feedback.is-miss {
+  border-color: var(--pf-gold-border);
+  background: var(--pf-gold-soft);
+}
+
+.fp-poe-fb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fp-poe-fb-explain {
+  color: var(--af-ink);
+  line-height: 1.56;
+}
+
+/* ==================== 3. COUNTERFACTUAL TOGGLE BAR ==================== */
+
+.fp-cf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border-strong);
+}
+
+.fp-cf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface);
+  color: var(--af-ink-2);
+  font-size: 12px;
+  font-weight: 640;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.fp-cf-btn:hover {
+  border-color: var(--af-accent-border);
+  color: var(--af-ink);
+}
+
+.fp-cf-btn.is-active {
+  background: var(--af-crimson-soft);
+  border-color: var(--af-crimson);
+  color: var(--af-crimson);
+}
+
+.fp-cf-banner {
+  padding: 9px 12px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-crimson-soft);
+  border: 1px solid var(--af-crimson-border);
+  color: var(--af-ink);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* ==================== 4. 5-DIM FIRST-PRINCIPLES TOPIC SKELETON ==================== */
+
+.fp-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fp-skeleton-item {
+  padding: 12px 14px;
+  border-radius: var(--af-radius-md);
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fp-skeleton-item.is-wide {
+  grid-column: 1 / -1;
+}
+
+.fp-skeleton-label {
+  font-size: 11.5px;
+  font-weight: 740;
+  color: var(--af-accent);
+  letter-spacing: 0.02em;
+}
+
+.fp-skeleton-val {
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--af-ink);
+}
+
+.fp-selfcheck-box {
+  padding: 13px 15px;
+  border-radius: var(--af-radius-md);
+  background: var(--af-formula-bg);
+  border: 1px solid var(--pf-gold-border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* ==================== 5. 6-DIM DIALECTICAL CAPABILITY RADAR ==================== */
+
+.fp-radar-card {
+  background: var(--af-surface);
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-lg);
+  box-shadow: var(--af-shadow-xs);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fp-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fp-card-title {
+  margin: 0;
+  font-family: var(--af-font-serif);
+  font-size: 17px;
+  font-weight: 760;
+  color: var(--af-ink);
+}
+
+.fp-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border-strong);
+  font-size: 11.5px;
+  font-weight: 640;
+  color: var(--af-ink-2);
+}
+
+.fp-radar-layout {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.fp-radar-svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: var(--af-radius-md);
+  background: var(--af-formula-bg);
+  border: 1px solid var(--af-border);
+}
+
+.fp-radar-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fp-radar-dim-item {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border);
+}
+
+.fp-radar-dim-item.is-weak {
+  border-color: var(--pf-gold-border);
+  background: var(--pf-gold-soft);
+}
+
+.fp-radar-dim-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--af-ink);
+}
+
+.fp-radar-dim-score {
+  font-family: var(--af-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--af-accent);
+}
+
+.fp-radar-dim-desc {
+  font-size: 11.5px;
+  color: var(--af-ink-2);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.fp-radar-weak-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 11px 14px;
+  border-radius: var(--af-radius-md);
+  background: var(--af-formula-bg);
+  border: 1px solid var(--af-accent-border);
+  font-size: 12.5px;
+}
+
+/* ==================== 6. SOCRATIC COACH STAGE BAR ==================== */
+
+.fp-coach-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 13px;
+  border-radius: var(--af-radius-md);
+  background: var(--af-surface-2);
+  border: 1px solid var(--af-border);
+}
+
+.fp-coach-stages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fp-coach-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 660;
+  background: var(--af-surface);
+  border: 1px solid var(--af-border);
+  color: var(--af-ink-3);
+}
+
+.fp-coach-stage-pill.is-active {
+  background: var(--af-accent-soft);
+  border-color: var(--af-accent);
+  color: var(--af-accent);
+}
+
+.fp-coach-stage-pill.is-done {
+  background: var(--af-emerald-soft);
+  border-color: var(--af-emerald-border);
+  color: var(--af-emerald);
+}
+
+/* ==================== 7. RESPONSIVE ==================== */
+
+@media (max-width: 900px) {
+  .fp-radar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .fp-poe-opt,
+  .fp-poe-submit,
+  .fp-cf-btn,
+  .fp-poe-strip-toggle {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 580px) {
+  .fp-radar-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-mode-lbl {
+    display: none;
+  }
+}

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="求是天枢 · PraxisForge — 现代人文书房与思想刊物：贯通 210 篇毛主席著作全目大库、36 篇名篇星图、24 部典籍朱墨读书批注馆、思想溯源长时深讲、六季 72 讲精研专栏与 162 讲求是随身听，配套开放式方法论沙盒与 AI 共研台。" />
+  <title>求是天枢 · PraxisForge — 《毛选》典籍精读、读书批注与现代人文书房</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239B2226'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='4.5' fill='none' stroke='%23FAF6EE' stroke-width='1.5' stroke-opacity='0.78'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-size='15' font-weight='700' fill='%23FAF6EE' font-family='serif'%3E%E6%B1%82%3C/text%3E%3C/svg%3E" />
+
+  <!-- Inline anti-flicker theme initialization (default: light / Warm Rice Paper) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('praxisforge_theme_v1');
+        var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/modules.css" />
+  <link rel="stylesheet" href="./css/fp-core.css" />
+  <link rel="stylesheet" href="./css/radio-player.css" />
+  <link rel="stylesheet" href="./css/notes-workshops.css" />
+  <link rel="stylesheet" href="./css/column.css" />
+  <link rel="stylesheet" href="./css/admin.css" />
+  <!-- oc-cn-font:start -->
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <!-- oc-cn-font:end -->
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== 56PX SINGLE-ROW TOPBAR ==================== -->
+    <header class="topbar" role="banner">
+      <button type="button" class="topbar-brand" data-action="goto-lobby" aria-label="返回求是天枢首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="12" y1="6.5" x2="12" y2="17.5"></line>
+            <line x1="6.5" y1="12" x2="17.5" y2="12"></line>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">求是天枢</span>
+          <span class="brand-en">PraxisForge</span>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="主导航">
+        <button type="button" class="nav-btn active" data-view="lobby" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>首页</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="curriculum">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.4"></circle>
+            <circle cx="5" cy="18" r="2.4"></circle>
+            <circle cx="19" cy="18" r="2.4"></circle>
+            <line x1="10.7" y1="7.2" x2="6.3" y2="15.8"></line>
+            <line x1="13.3" y1="7.2" x2="17.7" y2="15.8"></line>
+            <line x1="7.5" y1="18" x2="16.5" y2="18"></line>
+          </svg>
+          <span>著作全库</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="notes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="9" y1="7" x2="16" y2="7"></line>
+            <line x1="9" y1="11" x2="15" y2="11"></line>
+          </svg>
+          <span>读书批注</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="column" title="六季精研专栏 · S1 破局者地图 + S2 变局里的坐标 + S3 书房的读法 + S4 条件的重量 + S5 日子的实情 + S6 落地的静气（共 72 讲深度音频）">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <polygon points="12 6 13.4 9 16.6 9.4 14.2 11.6 14.8 14.8 12 13.2 9.2 14.8 9.8 11.6 7.4 9.4 10.6 9 12 6"></polygon>
+          </svg>
+          <span>精研专栏</span>
+          <span class="nav-seal-gold" aria-hidden="true">精</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="research">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>沙盒与AI</span>
+          <span id="nav-ai-dot" class="nav-ai-dot" title="AI 通道状态"></span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div id="pf-admin-topbar-slot" class="pf-admin-topbar-slot" hidden></div>
+        <button type="button" id="btn-theme-toggle" class="topbar-tool-btn topbar-icon-btn" title="切换宣纸浅色 / 松烟深色主题" aria-label="切换明暗主题">
+          <span class="theme-icon-moon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="theme-icon-sun" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+        </button>
+
+        <button type="button" id="btn-open-radio" class="topbar-tool-btn" title="打开求是随身听电台（思想溯源长时深讲 + 四频道 88 讲免费导听 + 六季 72 讲精研专栏 = 162 讲 · 支持跨站悬浮播放）" aria-label="打开求是随身听电台">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+          <span class="btn-label-hide-sm">随身听</span>
+          <span class="qf-radio-live-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" id="btn-open-quotes" class="topbar-tool-btn" title="打开典籍名句与读书批注速查抽屉">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="btn-label-hide-sm">典籍速查</span>
+        </button>
+
+        <a
+          id="btn-sister-polisforge"
+          class="topbar-tool-btn pf-sister-topbar-btn"
+          href="https://polisforge.congjianai.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="前往姐妹站：经世天枢 PolisForge（政治经济学思想体系、27 组政经仿真与 30 讲免费随身听）"
+          aria-label="前往姐妹站：经世天枢 PolisForge"
+        >
+          <span class="pf-sister-seal-dot" aria-hidden="true">经</span>
+          <span class="btn-label-hide-sm">经世天枢 ↗</span>
+        </a>
+
+        <button type="button" id="btn-open-account" class="topbar-tool-btn" title="管理从简平台账号与 AI 模型接口" aria-label="账号与模型">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="account-btn-label">账号 / 模型</span>
+          <span class="pf-acc-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="pf-admin-visitor-bar-host" hidden></div>
+
+    <main class="app-main">
+      <!-- ==================== VIEW 1: LOBBY ==================== -->
+      <section id="view-lobby" class="view active" aria-label="求是天枢首页书房导览">
+        <div class="af-hero">
+          <div class="af-hero-left">
+            <div class="af-eyebrow">PRAXISFORGE · 现代人文书房与思想刊物</div>
+            <h1 class="af-display-title">
+              从实践求真知，<br />
+              <span class="af-title-accent">在典籍与朱批中读懂方法论</span>
+            </h1>
+            <p class="af-hero-lead">
+              安静翻阅 210 篇毛主席著作全目与 36 篇核心名篇、24 部古今典籍读书朱批、思想溯源长时深讲（《实践论》《矛盾论》深度溯源）、六季 72 讲精研专栏与四频道 88 讲免费基础导听；也可随时步入开放式方法论沙盒、历史案例工坊与 AI 书房共研。不派功课，不打分数，只留给沉心读与听的空间。
+            </p>
+
+            <div class="af-hero-actions">
+              <button type="button" class="af-btn af-btn-primary af-btn-lg" data-action="goto-curriculum">
+                <span>翻阅著作<span class="pf-hide-mobile-inline">全库</span></span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="af-btn af-btn-secondary af-btn-lg pf-hero-btn-hide-mobile" data-action="goto-notes">
+                <span>读书批注馆 (24)</span>
+              </button>
+              <button type="button" id="btn-hero-radio" class="af-btn af-btn-secondary af-btn-lg qf-hero-radio-btn" data-action="open-radio">
+                <span class="pf-hero-radio-desktop">求是随身听（162 讲：长时深讲 + 四频道导听 + 六季专栏 · 跨站悬浮）</span>
+                <span class="pf-hero-radio-mobile">随身听 · 悬浮伴听</span>
+              </button>
+            </div>
+
+            <div class="af-hero-traits">
+              <span class="af-trait-chip"><span class="af-trait-dot"></span>210 篇著作全目 · 36 篇名篇星图</span>
+              <span class="af-trait-chip"><span class="af-trait-dot"></span>24 部朱墨读书批注</span>
+              <span class="af-trait-chip"><span class="af-trait-dot"></span>六季精研专栏（S1 / S2 / S3 / S4 / S5 / S6）</span>
+            </div>
+          </div>
+
+          <div class="af-hero-right" id="pf-hero-sandbox-wrap" data-mobile-expanded="false">
+            <button type="button" class="pf-mobile-collapse-toggle pf-mobile-sandbox-toggle" id="btn-mobile-sandbox-toggle" aria-expanded="false" aria-controls="hero-sandbox-host">
+              <span class="pf-mobile-collapse-meta">
+                <span class="pf-mobile-collapse-kicker">✦ 互动思维实验</span>
+                <span class="pf-mobile-collapse-title">矛盾主次转化相图 · 实践螺旋 · 持久战</span>
+              </span>
+              <span class="pf-mobile-collapse-cta" data-toggle-label>展开推演 ▾</span>
+            </button>
+            <div id="hero-sandbox-host" class="pf-hero-sandbox-body" aria-label="开放式方法论思维实验沙盒"></div>
+          </div>
+        </div>
+
+        <!-- V2.4 Editorial Reading Flow: Read One / Listen One / Continue Last -->
+        <section id="lobby-editorial-host" class="pf-editorial-section" aria-label="今日书房导览：读一篇、听一期、继续上次"></section>
+
+        <!-- V2.16 Deep Origin Long-Form Podcast Flagship Showcase -->
+        <section id="lobby-deep-host" class="pf-lobby-deep-section" aria-label="思想溯源 · 长时深讲旗舰专题"></section>
+
+        <!-- V2.1 Column Restrained Antique-Gold Guide Card -->
+        <section id="lobby-column-host" class="pf-lobby-column-section" aria-label="精研专栏导流"></section>
+
+        <!-- Sister Study Card: PolisForge (经世天枢) -->
+        <section id="lobby-sister-host" class="pf-lobby-sister-section" aria-label="姐妹书房互通：经世天枢 PolisForge"></section>
+
+        <!-- 4-Channel PraxisRadio Quick-Start Showcase -->
+        <section id="lobby-radio-host" class="pf-lobby-radio-section" aria-label="求是随身听四频道速启专区"></section>
+
+        <!-- Mobile Collapsible Secondary Study Threads & Tools (Desktop always expanded) -->
+        <div class="pf-lobby-secondary-wrap" id="pf-lobby-more-wrap" data-mobile-expanded="false">
+          <button type="button" class="pf-mobile-collapse-toggle pf-mobile-more-toggle" id="btn-mobile-more-toggle" aria-expanded="false" aria-controls="pf-lobby-more-content">
+            <span class="pf-mobile-collapse-meta">
+              <span class="pf-mobile-collapse-kicker">MORE · 更多书房线索与延伸工具</span>
+              <span class="pf-mobile-collapse-title">四条主题阅读脉络 · 朱批精选 · 案例工坊与自选练习</span>
+            </span>
+            <span class="pf-mobile-collapse-cta" data-toggle-label>展开更多 ▾</span>
+          </button>
+          <div id="pf-lobby-more-content" class="pf-lobby-secondary-body">
+            <!-- Recommended Study Routes & Featured Reading Notes Entrance -->
+            <section class="pf-lobby-split" aria-label="推荐阅读线索与读书批注精选">
+          <div class="af-panel">
+            <div class="af-loop-head" style="margin-bottom:12px;">
+              <div>
+                <span class="af-wb-label">READING THREADS · 专题阅读线索</span>
+                <h2 style="font-size:17.5px;margin-top:3px;">四条经典主题阅读脉络</h2>
+              </div>
+              <button type="button" class="af-btn af-btn-ghost af-btn-xs" data-action="goto-curriculum">全部 36 篇 →</button>
+            </div>
+            <div id="lobby-routes-host" class="pf-route-list"></div>
+          </div>
+
+          <div class="af-panel">
+            <div class="af-loop-head" style="margin-bottom:12px;">
+              <div>
+                <span class="af-wb-label">FEATURED ANNOTATIONS · 毛主席读书批注精选</span>
+                <h2 style="font-size:17.5px;margin-top:3px;">从古籍朱批读懂思维方法论</h2>
+              </div>
+              <button type="button" class="af-btn af-btn-ghost af-btn-xs" data-action="goto-notes">全部 24 部 →</button>
+            </div>
+            <div id="lobby-notes-featured-host" class="pf-featured-notes-list"></div>
+          </div>
+        </section>
+
+        <!-- Study Directory & Secondary Tools -->
+        <section class="af-loop-section" aria-label="书房栏目与延伸工具导览">
+          <div class="af-loop-head">
+            <div>
+              <h2>书房栏目与延伸工具</h2>
+              <p>主线聚焦安静听读与典籍互文；历史案例工坊、互动沙盒与自选练习随时在旁，按需取用。</p>
+            </div>
+          </div>
+
+          <div class="af-loop-grid">
+            <article class="af-loop-card">
+              <div>
+                <span class="af-loop-num">01 · ARCHIVE &amp; MAP</span>
+                <h3>著作全库与名篇星图</h3>
+                <p>六大支柱 36 篇核心经典构成脉络星图，并完整收录 210 篇毛主席著作全目与经典诗词导读。</p>
+                <div class="af-loop-meta">
+                  <span class="af-loop-tag">36 名篇</span>
+                  <span class="af-loop-tag">210 篇全目</span>
+                </div>
+              </div>
+              <div class="af-loop-actions">
+                <button type="button" class="af-btn af-btn-secondary af-btn-sm" data-action="goto-curriculum">名篇星图 →</button>
+                <button type="button" class="af-btn af-btn-ghost af-btn-sm" data-jump-hash="#curriculum/archive">210 篇全目库</button>
+              </div>
+            </article>
+
+            <article class="af-loop-card">
+              <div>
+                <span class="af-loop-num">02 · ANNOTATIONS</span>
+                <h3>毛主席读书批注馆</h3>
+                <p>精选《资本论》《资治通鉴》《二十四史》《明史》《红楼梦》等 24 部典籍，双栏对照原书语境与朱砂批注。</p>
+                <div class="af-loop-meta">
+                  <span class="af-loop-tag">24 部典籍</span>
+                  <span class="af-loop-tag">朱墨对照</span>
+                </div>
+              </div>
+              <div class="af-loop-actions">
+                <button type="button" class="af-btn af-btn-secondary af-btn-sm" data-action="goto-notes">步入批注馆 →</button>
+              </div>
+            </article>
+
+            <article class="af-loop-card">
+              <div>
+                <span class="af-loop-num">03 · CHRONICLE &amp; CASES</span>
+                <h3>思想史脉与历史案例工坊</h3>
+                <p>纵览 1917—1963 十八座思想史脉坐标；自由翻阅 6 大历史案例工坊全阶段情境对照与实时画布推演。</p>
+                <div class="af-loop-meta">
+                  <span class="af-loop-tag">18 史脉坐标</span>
+                  <span class="af-loop-tag">6 大案例工坊</span>
+                </div>
+              </div>
+              <div class="af-loop-actions">
+                <button type="button" class="af-btn af-btn-secondary af-btn-sm" data-action="goto-workshop">历史案例工坊 →</button>
+                <button type="button" class="af-btn af-btn-ghost af-btn-sm" data-action="goto-history">思想史脉</button>
+              </div>
+            </article>
+
+            <article class="af-loop-card">
+              <div>
+                <span class="af-loop-num">04 · SANDBOX, AI &amp; PRACTICE</span>
+                <h3>沙盒与 AI 共研 · 自选练习</h3>
+                <p>在平等对话的 AI 书房与开放沙盒中展开研讨与笔记润色；如需核对原著出处，也可随时进入自选练习工具。</p>
+                <div class="af-loop-meta">
+                  <span class="af-loop-tag">5 模式共研</span>
+                  <span class="af-loop-tag">自选练习（可选）</span>
+                </div>
+              </div>
+              <div class="af-loop-actions">
+                <button type="button" class="af-btn af-btn-primary af-btn-sm" data-action="goto-research">沙盒与 AI →</button>
+                <button type="button" class="af-btn af-btn-ghost af-btn-sm" data-action="goto-dojo">自选练习（原思辨道场）</button>
+              </div>
+            </article>
+          </div>
+        </section>
+          </div>
+        </div>
+
+        <footer class="af-footer">
+          <div class="af-footer-brand">
+            <span>求是天枢 · PraxisForge V2.15.0</span>
+            <span>·</span>
+            <span>学术口径四层标注：【原文要旨】【批注出处】【方法论深解】【现实推演】</span>
+          </div>
+          <div class="af-footer-tools" aria-label="二级工具快捷入口">
+            <button type="button" class="af-footer-tool-link" data-jump-hash="#history/workshop">历史案例工坊</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="af-footer-tool-link" data-jump-hash="#history">思想史脉</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="af-footer-tool-link" data-jump-hash="#dojo">自选练习（原思辨道场）</button>
+            <span aria-hidden="true">·</span>
+            <a class="af-footer-link" href="https://polisforge.congjianai.com" target="_blank" rel="noopener noreferrer">姐妹书房：经世天枢 ↗</a>
+            <span aria-hidden="true">·</span>
+            <a class="af-footer-link" href="https://claudeai.chat/?ref=praxisforge&amp;from=footer" target="_blank" rel="noopener noreferrer">从简 AI 研习生态</a>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================== VIEW 2..7 CONTAINERS ==================== -->
+      <section id="view-curriculum" class="view" aria-label="毛选星图与著作全目大库"></section>
+      <section id="view-notes" class="view" aria-label="毛主席读书笔记与批注深解馆"></section>
+      <section id="view-history" class="view" aria-label="思想史脉与历史案例工坊"></section>
+      <section id="view-dojo" class="view" aria-label="自选练习与案例对照"></section>
+      <section id="view-research" class="view" aria-label="沙盒与 AI 共研台"></section>
+      <section id="view-column" class="view" aria-label="六季精研专栏 · 破局者地图、变局里的坐标、书房的读法、条件的重量、日子的实情与落地的静气"></section>
+    </main>
+
+    <!-- ==================== SLIDE-OUT RIGHT DRAWERS ==================== -->
+    <div id="drawer-backdrop" class="af-drawer-backdrop" aria-hidden="true"></div>
+
+    <aside id="drawer-quotes" class="af-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawer-quotes-title">
+      <div class="af-drawer-header">
+        <div>
+          <h2 id="drawer-quotes-title" class="af-drawer-title">典籍名句与读书批注速查</h2>
+          <p class="af-drawer-sub">聚合检索 210 篇著作全目、36 篇《毛选》名句与 24 部典籍朱批，点击直达深读</p>
+        </div>
+        <button type="button" class="af-drawer-close" data-close-drawer aria-label="关闭典籍速查抽屉">×</button>
+      </div>
+      <div class="af-drawer-body">
+        <div id="drawer-progress-summary"></div>
+        <div class="af-search-wrap" style="max-width:none;">
+          <span class="af-search-icon" aria-hidden="true">⌕</span>
+          <input id="quote-search-input" class="af-input" type="search" placeholder="检索篇名、典籍名、名句、朱批关键词或思想支柱..." autocomplete="off" />
+        </div>
+        <div id="quote-list-host" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </aside>
+
+    <aside id="drawer-account" class="af-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawer-account-title">
+      <div class="af-drawer-header">
+        <div>
+          <h2 id="drawer-account-title" class="af-drawer-title">平台账号与 AI 模型接口</h2>
+          <p class="af-drawer-sub">从简统一账号免配置直连，亦支持自定义 OpenAI 兼容接口</p>
+        </div>
+        <button type="button" class="af-drawer-close" data-close-drawer aria-label="关闭账号与模型抽屉">×</button>
+      </div>
+      <div class="af-drawer-body">
+        <div id="account-drawer-body"></div>
+      </div>
+    </aside>
+
+    <aside id="drawer-radio" class="af-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawer-radio-title">
+      <div class="af-drawer-header">
+        <div>
+          <h2 id="drawer-radio-title" class="af-drawer-title">求是电台 · 全站随身听</h2>
+          <p class="af-drawer-sub">思想溯源长时深讲 + 四频道 88 讲免费导听 + 六季 72 讲精研专栏（共 162 讲）· 置顶悬浮与断点续播</p>
+        </div>
+        <button type="button" class="af-drawer-close" data-close-drawer aria-label="关闭求是随身听抽屉">×</button>
+      </div>
+      <div class="af-drawer-body">
+        <div id="radio-drawer-body" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Persistent Bottom Radio Mini Player Bar Host -->
+  <div id="pf-radio-bar-host"></div>
+
+  <!-- Mobile Fixed 5-Tab Bottom Navigation Bar (<=768px only) -->
+  <nav class="pf-mobile-tabbar" aria-label="移动端主导航">
+    <button type="button" class="pf-mobile-tab active" data-view="lobby" aria-current="page">
+      <span class="pf-mobile-tab-ico" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+      </span>
+      <span class="pf-mobile-tab-lbl">首页</span>
+    </button>
+
+    <button type="button" class="pf-mobile-tab" data-view="curriculum">
+      <span class="pf-mobile-tab-ico" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="2.4"></circle>
+          <circle cx="5" cy="18" r="2.4"></circle>
+          <circle cx="19" cy="18" r="2.4"></circle>
+          <line x1="10.7" y1="7.2" x2="6.3" y2="15.8"></line>
+          <line x1="13.3" y1="7.2" x2="17.7" y2="15.8"></line>
+          <line x1="7.5" y1="18" x2="16.5" y2="18"></line>
+        </svg>
+      </span>
+      <span class="pf-mobile-tab-lbl">著作</span>
+    </button>
+
+    <button type="button" class="pf-mobile-tab" data-view="notes">
+      <span class="pf-mobile-tab-ico" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="9" y1="7" x2="16" y2="7"></line>
+          <line x1="9" y1="11" x2="15" y2="11"></line>
+        </svg>
+      </span>
+      <span class="pf-mobile-tab-lbl">批注</span>
+    </button>
+
+    <button type="button" class="pf-mobile-tab" data-view="column">
+      <span class="pf-mobile-tab-ico" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <polygon points="12 6 13.4 9 16.6 9.4 14.2 11.6 14.8 14.8 12 13.2 9.2 14.8 9.8 11.6 7.4 9.4 10.6 9 12 6"></polygon>
+        </svg>
+        <span class="pf-tab-seal-gold">精</span>
+      </span>
+      <span class="pf-mobile-tab-lbl">专栏</span>
+    </button>
+
+    <button type="button" class="pf-mobile-tab" data-view="research">
+      <span class="pf-mobile-tab-ico" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span id="mobile-nav-ai-dot" class="pf-tab-ai-dot" title="AI 通道状态"></span>
+      </span>
+      <span class="pf-mobile-tab-lbl">共研</span>
+    </button>
+  </nav>
+
+  <!-- Global Toast Container -->
+  <div id="toast-container" class="af-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main ESM Application Entry -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
